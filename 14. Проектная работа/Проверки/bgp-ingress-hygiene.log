@@ -1,0 +1,553 @@
+# bgp-ingress-hygiene.log
+
+BGP: ingress-фильтрация от провайдеров, лишние префиксы в экспорте, свой адресный план.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t481_ingress_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий BGP · замер · show ip bgp 198.51.100.160 | include BGP routing|Paths|localpref|no entry; show ip bgp 198.51.100.176 | include BGP routing|Paths|localpref|no entry
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-15 20:28:11 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show ip bgp 198.51.100.160 | include BGP routing|Paths|localpref|no entry
+BGP routing table entry for 198.51.100.160/28, version 637
+Paths: (2 available, best #2, table default)
+      Origin IGP, metric 0, localpref 200, valid, internal
+      Origin IGP, metric 0, localpref 200, valid, internal, best
+CORE-HQ1# show ip bgp 198.51.100.176 | include BGP routing|Paths|localpref|no entry
+BGP routing table entry for 198.51.100.176/28, version 639
+Paths: (2 available, best #2, table default)
+      Origin IGP, metric 0, localpref 200, valid, internal
+      Origin IGP, metric 0, localpref 200, valid, internal, best
+
+==============================================================================
+[t481_ingress_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий BGP · замер · show ip prefix-list OR-IN; clear ip bgp 198.51.100.2 in; do show ip bgp 198.51.100.160  +3
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 20:27:45 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip prefix-list OR-IN seq 12 deny 198.51.100.176/28
+
+### узел EDGE-HQ1 | хост-время 2026-12-15 20:27:45 MSK | prompt=EDGE-HQ1#
+EDGE-HQ1# show ip prefix-list OR-IN
+ip prefix-list OR-IN: 4 entries
+   seq 5 permit 0.0.0.0/0
+   seq 10 permit 10.0.0.0/8 le 24
+   seq 12 deny 198.51.100.176/28
+   seq 15 permit 198.51.100.0/24 le 30
+EDGE-HQ1# clear ip bgp 198.51.100.2 in
+
+EDGE-HQ1# do show ip bgp 198.51.100.160
+            ^
+% Invalid input detected at '^' marker.
+EDGE-HQ1# do show ip bgp 198.51.100.176
+            ^
+% Invalid input detected at '^' marker.
+### узел EDGE-HQ1 | хост-время 2026-12-15 20:28:10 MSK | prompt=EDGE-HQ1#
+EDGE-HQ1# show ip bgp 198.51.100.160 | include BGP routing|Paths|localpref|no entry
+BGP routing table entry for 198.51.100.160/28, version 257
+Paths: (1 available, best #1, table default)
+      Origin IGP, localpref 200, valid, external, best
+EDGE-HQ1# show ip bgp 198.51.100.176 | include BGP routing|Paths|localpref|no entry
+BGP routing table entry for 198.51.100.176/28, version 259
+Paths: (1 available, best #1, table default)
+      Origin IGP, localpref 200, valid, external, best
+
+==============================================================================
+[t481_ingress_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий BGP · замер · show ip prefix-list VT-IN; clear ip bgp 198.51.100.6 in; do show ip bgp 198.51.100.160  +3
+исходный заголовок снимка: EDGE-HQ2 | конфиг | 2026-12-15 20:27:46 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip prefix-list VT-IN seq 12 deny 198.51.100.160/28
+
+### узел EDGE-HQ2 | хост-время 2026-12-15 20:27:46 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show ip prefix-list VT-IN
+ip prefix-list VT-IN: 4 entries
+   seq 5 permit 0.0.0.0/0
+   seq 10 permit 10.0.0.0/8 le 24
+   seq 12 deny 198.51.100.160/28
+   seq 15 permit 198.51.100.0/24 le 30
+EDGE-HQ2# clear ip bgp 198.51.100.6 in
+
+EDGE-HQ2# do show ip bgp 198.51.100.160
+            ^
+% Invalid input detected at '^' marker.
+EDGE-HQ2# do show ip bgp 198.51.100.176
+            ^
+% Invalid input detected at '^' marker.
+### узел EDGE-HQ2 | хост-время 2026-12-15 20:28:11 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show ip bgp 198.51.100.160 | include BGP routing|Paths|localpref|no entry
+BGP routing table entry for 198.51.100.160/28, version 528
+Paths: (2 available, best #2, table default)
+      Origin IGP, localpref 100, valid, external
+      Origin IGP, metric 0, localpref 200, valid, internal, best
+EDGE-HQ2# show ip bgp 198.51.100.176 | include BGP routing|Paths|localpref|no entry
+BGP routing table entry for 198.51.100.176/28, version 529
+Paths: (2 available, best #1, table default)
+      Origin IGP, metric 0, localpref 200, valid, internal, best
+      Origin IGP, localpref 100, valid, external
+
+==============================================================================
+[t517_e1bgp_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий BGP · замер · ping 198.51.100.34 source 198.51.100.33 repeat 2; show ip bgp neighbors 198.51.100.34 | include Neighbor is|state|Connect|Last|Error|remote; show run | section router bgp 65000
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 20:55:31 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# ping 198.51.100.34 source 198.51.100.33 repeat 2
+Type escape sequence to abort.
+Sending 2, 100-byte ICMP Echos to 198.51.100.34, timeout is 2 seconds:
+Packet sent with a source address of 198.51.100.33 
+!!
+Success rate is 100 percent (2/2), round-trip min/avg/max = 1/1/1 ms
+EDGE-E1# show ip bgp neighbors 198.51.100.34 | include Neighbor is|state|Connect|Last|Error|remote
+BGP neighbor is 198.51.100.34,  remote AS 64603,  local AS 65004 no-prepend replace-as, external link
+  BGP version 4, remote router ID 198.51.100.69
+  BGP state = Established, up for 00:02:44
+  Last read 00:00:00, last write 00:00:01, hold time is 9, keepalive interval is 3 seconds
+  Do log neighbor state changes (via global configuration)
+  Last detected as dynamic slow peer: never
+  Last Sent Refresh Start-of-rib: never
+  Last Sent Refresh End-of-rib: never
+  Last Received Refresh Start-of-rib: 00:02:44
+  Last Received Refresh End-of-rib: 00:02:44
+  Connections established 1; dropped 0
+  Last reset never
+Connection state is ESTAB, I/O status: 1, unread input bytes: 0            
+Connection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1
+Connection tableid (VRF): 0
+EDGE-E1# show run | section router bgp 65000
+router bgp 65000
+ bgp router-id 10.255.255.12
+ bgp log-neighbor-changes
+ neighbor 198.51.100.22 remote-as 64601
+ neighbor 198.51.100.22 local-as 65004 no-prepend replace-as
+ neighbor 198.51.100.22 timers 3 9
+ neighbor 198.51.100.34 remote-as 64603
+ neighbor 198.51.100.34 local-as 65004 no-prepend replace-as
+ neighbor 198.51.100.34 description GLOBALNET-backup-announce-only
+ neighbor 198.51.100.34 timers 3 9
+ neighbor FD00:255:0:16::2 remote-as 64601
+ neighbor FD00:255:0:16::2 local-as 65004 no-prepend replace-as
+ neighbor FD00:255:0:16::2 timers 3 9
+ !
+ address-family ipv4
+  network 10.3.10.0 mask 255.255.255.0
+  network 198.51.100.192 mask 255.255.255.240
+  aggregate-address 10.3.0.0 255.255.0.0 as-set summary-only
+  neighbor 198.51.100.22 activate
+  neighbor 198.51.100.22 route-map OR-IN in
+  neighbor 198.51.100.22 route-map TO-OR out
+  neighbor 198.51.100.34 activate
+  neighbor 198.51.100.34 prefix-list GN-IN in
+  neighbor 198.51.100.34 route-map TO-GN out
+  neighbor 198.51.100.34 maximum-prefix 20
+  no neighbor FD00:255:0:16::2 activate
+ exit-address-family
+ !
+ address-family ipv6
+  network FD00:3::/32
+  neighbor FD00:255:0:16::2 activate
+  neighbor FD00:255:0:16::2 route-map OR-IN6 in
+  neighbor FD00:255:0:16::2 route-map TO-OR6 out
+  neighbor FD00:255:0:16::2 maximum-prefix 10
+ exit-address-family
+
+==============================================================================
+[t517_e1bgp_GN-1_raw.log]
+узел GN-1 · сценарий BGP · замер · show run | section router bgp 64603; show ip bgp summary | begin Neighbor
+исходный заголовок снимка: узел GN-1 | хост-время 2026-12-15 20:55:31 MSK | prompt=GN-1#
+------------------------------------------------------------------------------
+GN-1# show run | section router bgp 64603
+router bgp 64603
+ bgp router-id 198.51.100.69
+ bgp log-neighbor-changes
+ neighbor 198.51.100.29 remote-as 65003
+ neighbor 198.51.100.29 description branch-backup-announce-only
+ neighbor 198.51.100.29 timers 3 9
+ neighbor 198.51.100.33 remote-as 65004
+ neighbor 198.51.100.33 description branch-backup-announce-only
+ neighbor 198.51.100.33 timers 3 9
+ neighbor 198.51.100.49 remote-as 64601
+ neighbor 198.51.100.49 timers 3 9
+ neighbor 198.51.100.58 remote-as 64603
+ neighbor FD00:255:0:27::1 remote-as 64601
+ neighbor FD00:255:0:27::1 timers 3 9
+ neighbor FD00:255:0:29::2 remote-as 64603
+ !
+ address-family ipv4
+  network 0.0.0.0
+  neighbor 198.51.100.29 activate
+  neighbor 198.51.100.29 maximum-prefix 20
+  neighbor 198.51.100.33 activate
+  neighbor 198.51.100.33 maximum-prefix 20
+  neighbor 198.51.100.49 activate
+  neighbor 198.51.100.58 activate
+  neighbor 198.51.100.58 next-hop-self
+  no neighbor FD00:255:0:27::1 activate
+  no neighbor FD00:255:0:29::2 activate
+ exit-address-family
+ !
+ address-family ipv6
+  network ::/0
+  neighbor FD00:255:0:27::1 activate
+  neighbor FD00:255:0:29::2 activate
+  neighbor FD00:255:0:29::2 next-hop-self
+ exit-address-family
+GN-1# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.29   4        65003     633     650      125    0    0 00:32:08        2
+198.51.100.33   4        65004      59      69      125    0    0 00:02:44        2
+198.51.100.49   4        64601   28595   28604      125    0    0 1d00h           9
+198.51.100.58   4        64603    1647    1635      125    0    0 1d00h          10
+
+==============================================================================
+[t531_deadjunk_after_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий BGP · после возврата · show ip bgp neighbors 198.51.100.2 advertised-routes; show route-map TO-OR; show running-config | section route-map TO-OR
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 21:38:12 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show ip bgp neighbors 198.51.100.2 advertised-routes
+BGP table version is 428, local router ID is 10.255.255.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  10.1.0.0/16      0.0.0.0                  0         32768 i
+ *>  10.5.0.0/16      0.0.0.0                  0         32768 i
+ *>  198.51.100.96/28 0.0.0.0                  0         32768 i
+ *>i 198.51.100.110/31
+                       10.255.255.2             0    100      0 i
+ *>  198.51.100.128/28
+                       0.0.0.0                  0         32768 i
+ *>  198.51.100.144/28
+                       0.0.0.0                  0         32768 i
+ *>i 198.51.100.176/28
+                       10.255.255.2             0    100      0 64602 65005 i
+
+Total number of prefixes 7 
+EDGE-HQ1# show route-map TO-OR
+route-map TO-OR, permit, sequence 10
+  Match clauses:
+    ip address prefix-lists: MY-AGG 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+route-map TO-OR, permit, sequence 20
+  Match clauses:
+    ip address prefix-lists: MY-NAT 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+route-map TO-OR, permit, sequence 30
+  Match clauses:
+    ip address prefix-lists: MY-PUB-PRIM 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+### узел EDGE-HQ1 | хост-время 2026-12-15 21:38:12 MSK | prompt=EDGE-HQ1#
+EDGE-HQ1# show running-config | section route-map TO-OR
+  neighbor 198.51.100.2 route-map TO-OR out
+  neighbor FD00:255:0:11::2 route-map TO-OR6 out
+route-map TO-OR6 permit 10
+ match ipv6 address prefix-list MY-AGG6
+route-map TO-OR permit 10
+ match ip address prefix-list MY-AGG
+route-map TO-OR permit 20
+ match ip address prefix-list MY-NAT
+route-map TO-OR permit 30
+ match ip address prefix-list MY-PUB-PRIM
+
+==============================================================================
+[t531_deadjunk_after_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий BGP · после возврата · show ip bgp neighbors 198.51.100.6 advertised-routes; show route-map TO-VT; show running-config | section route-map TO-VT
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 21:38:13 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show ip bgp neighbors 198.51.100.6 advertised-routes
+BGP table version is 621, local router ID is 10.255.255.2
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>i 0.0.0.0          10.255.255.1             0    200      0 64601 64603 i
+ *>  10.1.0.0/16      0.0.0.0                  0         32768 i
+ *>  10.2.0.0/16      10.255.254.11           20            10 ?
+ *>  10.3.0.0/16      10.255.254.12           20            10 ?
+ *>  10.4.0.0/16      10.255.254.13           20            10 ?
+ *>  10.5.0.0/16      0.0.0.0                  0         32768 i
+ *>i 198.51.100.96/28 10.255.255.1             0    100      0 i
+ *>  198.51.100.110/31
+                       0.0.0.0                  0         32768 i
+ *>  198.51.100.112/28
+                       0.0.0.0                  0         32768 i
+ *>  198.51.100.128/28
+                       0.0.0.0                  0         32768 i
+ *>  198.51.100.144/28
+                       0.0.0.0                  0         32768 i
+ *>i 198.51.100.160/28
+                       10.255.255.1             0    200      0 64601 65003 i
+ *>i 198.51.100.192/28
+                       10.255.255.1             0    200      0 64601 65004 i
+
+Total number of prefixes 13 
+EDGE-HQ2# show route-map TO-VT
+route-map TO-VT, permit, sequence 10
+  Match clauses:
+    ip address prefix-lists: MY-AGG 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+route-map TO-VT, permit, sequence 20
+  Match clauses:
+    ip address prefix-lists: MY-NAT 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+route-map TO-VT, permit, sequence 40
+  Match clauses:
+    ip address prefix-lists: MY-PUB-BAK 
+  Set clauses:
+    as-path prepend 65002 65002 65002
+  Policy routing matches: 0 packets, 0 bytes
+### узел EDGE-HQ2 | хост-время 2026-12-15 21:38:14 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show running-config | section route-map TO-VT
+  neighbor 198.51.100.6 route-map TO-VT out
+  neighbor FD00:255:0:12::2 route-map TO-VT6 out
+route-map TO-VT6 permit 10
+ match ipv6 address prefix-list MY-AGG6
+route-map TO-VT permit 10
+ match ip address prefix-list MY-AGG
+route-map TO-VT permit 20
+ match ip address prefix-list MY-NAT
+route-map TO-VT permit 40
+ match ip address prefix-list MY-PUB-BAK
+ set as-path prepend 65002 65002 65002
+
+==============================================================================
+[t531_deadjunk_fix_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий BGP · правка конфигурации · снимок без эха команд
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 21:38:12 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  no route-map TO-OR 40
+
+  write memory -> [OK]
+
+==============================================================================
+[t531_deadjunk_fix_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий BGP · правка конфигурации · снимок без эха команд
+исходный заголовок снимка: EDGE-HQ2 | конфиг | 2026-12-15 21:38:13 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  no route-map TO-VT 30
+
+  write memory -> [OK]
+
+==============================================================================
+[t542_inbound_fix2_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий BGP · правка конфигурации · снимок без эха команд
+исходный заголовок снимка: EDGE-E1 | конфиг | 2026-12-15 21:45:33 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  no ipv6 prefix-list OR-IN6 seq 10 permit FD00::/8 le 64
+  ipv6 prefix-list OR-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_fix2_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий BGP · правка конфигурации · снимок без эха команд
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 21:45:08 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  no ip prefix-list OR-IN seq 10 permit 10.0.0.0/8 le 24
+  ip prefix-list OR-IN seq 10 deny 10.0.0.0/8 le 24
+  no ipv6 prefix-list OR-IN6 seq 10 permit FD00::/8 le 64
+  ipv6 prefix-list OR-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_fix2_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий BGP · правка конфигурации · снимок без эха команд
+исходный заголовок снимка: EDGE-HQ2 | конфиг | 2026-12-15 21:45:14 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  no ip prefix-list VT-IN seq 10 permit 10.0.0.0/8 le 24
+  ip prefix-list VT-IN seq 10 deny 10.0.0.0/8 le 24
+  no ipv6 prefix-list VT-IN6 seq 10 permit FD00::/8 le 64
+  ipv6 prefix-list VT-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_fix2_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий BGP · правка конфигурации · снимок без эха команд
+исходный заголовок снимка: EDGE-N1 | конфиг | 2026-12-15 21:45:21 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  no ipv6 prefix-list OR-IN6 seq 10 permit FD00::/8 le 64
+  ipv6 prefix-list OR-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_fix2_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий BGP · правка конфигурации · снимок без эха команд
+исходный заголовок снимка: EDGE-S1 | конфиг | 2026-12-15 21:45:27 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  no ipv6 prefix-list VT-IN6 seq 10 permit FD00::/8 le 64
+  ipv6 prefix-list VT-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_verify_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий BGP · контрольный замер · show running-config | section ^ipv6 prefix-list OR-IN6
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 21:45:33 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show running-config | section ^ipv6 prefix-list OR-IN6
+ipv6 prefix-list OR-IN6 seq 5 permit ::/0
+ipv6 prefix-list OR-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_verify_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий BGP · контрольный замер · show running-config | section ^ip prefix-list OR-IN; show running-config | section ^ipv6 prefix-list OR-IN6
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 21:45:09 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show running-config | section ^ip prefix-list OR-IN
+ip prefix-list OR-IN seq 5 permit 0.0.0.0/0
+ip prefix-list OR-IN seq 10 deny 10.0.0.0/8 le 24
+ip prefix-list OR-IN seq 12 deny 198.51.100.176/28
+ip prefix-list OR-IN seq 15 permit 198.51.100.0/24 le 30
+### узел EDGE-HQ1 | хост-время 2026-12-15 21:45:09 MSK | prompt=EDGE-HQ1#
+EDGE-HQ1# show running-config | section ^ipv6 prefix-list OR-IN6
+ipv6 prefix-list OR-IN6 seq 5 permit ::/0
+ipv6 prefix-list OR-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_verify_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий BGP · контрольный замер · show running-config | section ^ip prefix-list VT-IN; show running-config | section ^ipv6 prefix-list VT-IN6
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 21:45:15 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show running-config | section ^ip prefix-list VT-IN
+ip prefix-list VT-IN seq 5 permit 0.0.0.0/0
+ip prefix-list VT-IN seq 10 deny 10.0.0.0/8 le 24
+ip prefix-list VT-IN seq 12 deny 198.51.100.160/28
+ip prefix-list VT-IN seq 15 permit 198.51.100.0/24 le 30
+### узел EDGE-HQ2 | хост-время 2026-12-15 21:45:15 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show running-config | section ^ipv6 prefix-list VT-IN6
+ipv6 prefix-list VT-IN6 seq 5 permit ::/0
+ipv6 prefix-list VT-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_verify_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий BGP · контрольный замер · show running-config | section ^ipv6 prefix-list OR-IN6
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 21:45:21 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show running-config | section ^ipv6 prefix-list OR-IN6
+ipv6 prefix-list OR-IN6 seq 5 permit ::/0
+ipv6 prefix-list OR-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t542_inbound_verify_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий BGP · контрольный замер · show running-config | section ^ipv6 prefix-list VT-IN6
+исходный заголовок снимка: узел EDGE-S1 | хост-время 2026-12-15 21:45:27 MSK | prompt=EDGE-S1#
+------------------------------------------------------------------------------
+EDGE-S1# show running-config | section ^ipv6 prefix-list VT-IN6
+ipv6 prefix-list VT-IN6 seq 5 permit ::/0
+ipv6 prefix-list VT-IN6 seq 10 deny FD00::/8 le 64
+
+==============================================================================
+[t543_inbound_after_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий BGP · после возврата · show ip route 10.4.0.0 | include Known via|Last update from; show ipv6 route FD00:1::/32 | include Known via; show ip route 10.1.0.0 | include Known via|Last update from
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 21:45:40 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show ip route 10.4.0.0 | include Known via|Last update from
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 1000
+  Last update from 10.255.254.1 on Tunnel0, 00:44:27 ago
+EDGE-E1# show ipv6 route FD00:1::/32 | include Known via
+  Known via "bgp 65000", distance 20, metric 0, type external
+EDGE-E1# show ip route 10.1.0.0 | include Known via|Last update from
+  Known via "ospf 2", distance 110, metric 500, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:39:35 ago
+
+==============================================================================
+[t543_inbound_after_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий BGP · после возврата · show ip route 10.4.0.0 | include Known via|Last update from; show ipv6 route FD00:1::/32 | include Known via; show ip route 10.1.0.0 | include Known via|Last update from
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 21:45:39 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show ip route 10.4.0.0 | include Known via|Last update from
+  Known via "ospf 1", distance 110, metric 20, type extern 2, forward metric 30
+  Last update from 10.255.0.2 on Ethernet0/0, 00:00:00 ago
+EDGE-HQ1# show ipv6 route FD00:1::/32 | include Known via
+  Known via "static", distance 1, metric 0
+EDGE-HQ1# show ip route 10.1.0.0 | include Known via|Last update from
+  Known via "static", distance 1, metric 0 (connected)
+
+==============================================================================
+[t543_inbound_after_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий BGP · после возврата · show ip route 10.4.0.0 | include Known via|Last update from; show ipv6 route FD00:1::/32 | include Known via; show ip route 10.1.0.0 | include Known via|Last update from
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 21:45:39 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show ip route 10.4.0.0 | include Known via|Last update from
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.13 on Tunnel0, 21:59:00 ago
+EDGE-HQ2# show ipv6 route FD00:1::/32 | include Known via
+  Known via "static", distance 1, metric 0
+EDGE-HQ2# show ip route 10.1.0.0 | include Known via|Last update from
+  Known via "static", distance 1, metric 0 (connected)
+
+==============================================================================
+[t543_inbound_after_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий BGP · после возврата · show ip route 10.4.0.0 | include Known via|Last update from; show ipv6 route FD00:1::/32 | include Known via; show ip route 10.1.0.0 | include Known via|Last update from
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 21:45:39 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show ip route 10.4.0.0 | include Known via|Last update from
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 1000
+  Last update from 10.255.254.1 on Tunnel0, 00:44:17 ago
+EDGE-N1# show ipv6 route FD00:1::/32 | include Known via
+  Known via "bgp 65000", distance 20, metric 0, type external
+EDGE-N1# show ip route 10.1.0.0 | include Known via|Last update from
+  Known via "ospf 2", distance 110, metric 500, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:39:35 ago
+
+==============================================================================
+[t543_inbound_after_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий BGP · после возврата · show ip route 10.4.0.0 | include Known via|Last update from; show ipv6 route FD00:1::/32 | include Known via; show ip route 10.1.0.0 | include Known via|Last update from
+исходный заголовок снимка: узел EDGE-S1 | хост-время 2026-12-15 21:45:40 MSK | prompt=EDGE-S1#
+------------------------------------------------------------------------------
+EDGE-S1# show ip route 10.4.0.0 | include Known via|Last update from
+  Known via "static", distance 1, metric 0 (connected)
+EDGE-S1# show ipv6 route FD00:1::/32 | include Known via
+  Known via "bgp 65000", distance 20, metric 0, type external
+EDGE-S1# show ip route 10.1.0.0 | include Known via|Last update from
+  Known via "ospf 2", distance 110, metric 500, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:39:35 ago
+
+==============================================================================
+[t566_ownspace_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий BGP · замер · show access-lists TRANSIT-OWN
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 22:02:10 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip access-list extended TRANSIT-OWN
+   permit ip any 198.51.100.128 0.0.0.127
+
+### узел EDGE-HQ1 | хост-время 2026-12-15 22:02:10 MSK | prompt=EDGE-HQ1#
+EDGE-HQ1# show access-lists TRANSIT-OWN
+Extended IP access list TRANSIT-OWN
+    10 permit ip any 10.0.0.0 0.255.255.255 (41702 matches)
+    20 permit ip any 198.51.100.128 0.0.0.127
+
+==============================================================================
+[t566_ownspace_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий BGP · замер · show access-lists TRANSIT-OWN
+исходный заголовок снимка: EDGE-HQ2 | конфиг | 2026-12-15 22:02:10 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip access-list extended TRANSIT-OWN
+   permit ip any 198.51.100.128 0.0.0.127
+
+### узел EDGE-HQ2 | хост-время 2026-12-15 22:02:11 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show access-lists TRANSIT-OWN
+Extended IP access list TRANSIT-OWN
+    10 permit ip any 10.0.0.0 0.255.255.255 (24729 matches)
+    20 permit ip any 198.51.100.128 0.0.0.127

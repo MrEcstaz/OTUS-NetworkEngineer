@@ -1,0 +1,364 @@
+# S09_edge-dc2-down.log
+
+S9 и S9b: выключен EDGE-HQ2 (граничный маршрутизатор серверной 2) - магистраль, оверлей, публикация.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t275_s9_CORE-HQ2_raw.log]
+узел CORE-HQ2 · сценарий S9 · замер · show ip route 0.0.0.0; show standby brief | include 230|240|250
+исходный заголовок снимка: узел CORE-HQ2 | хост-время 2026-12-14 22:57:27 MSK | prompt=CORE-HQ2#
+------------------------------------------------------------------------------
+CORE-HQ2# show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "bgp 65000", distance 200, metric 0, candidate default path
+  Tag 64601, type internal
+  Last update from 10.255.255.1 00:04:18 ago
+  Routing Descriptor Blocks:
+  * 10.255.255.1, from 10.255.255.1, 00:04:18 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 64601
+      MPLS label: none
+CORE-HQ2# show standby brief | include 230|240|250
+Et0/2.230   230  110 P Active  local           10.5.230.131    10.5.230.129
+Et0/2.230   1230 110 P Active  local           FE80::A8BB:CCFF:FE00:9020
+Et0/2.240   240  110 P Active  local           10.5.240.131    10.5.240.129
+Et0/2.240   1240 110 P Active  local           FE80::A8BB:CCFF:FE00:9020
+Et0/2.250   250  110 P Active  local           10.5.250.131    10.5.250.129
+Et0/2.250   1250 110 P Active  local           FE80::A8BB:CCFF:FE00:9020
+
+==============================================================================
+[t275_s9_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий S9 · замер · show dmvpn | begin Interface:; show ip route 0.0.0.0
+исходный заголовок снимка: узел EDGE-S1 | хост-время 2026-12-14 22:57:28 MSK | prompt=EDGE-S1#
+------------------------------------------------------------------------------
+EDGE-S1# show dmvpn | begin Interface:
+Interface: Tunnel0, IPv4 NHRP Details 
+Type:Spoke, NHRP Peers:2, 
+
+ # Ent  Peer NBMA Addr Peer Tunnel Add State  UpDn Tm Attrb
+ ----- --------------- --------------- ----- -------- -----
+     1 198.51.100.9       10.255.254.1    UP 00:04:32     S
+     1 198.51.100.13      10.255.254.2  NHRP 00:02:01     S
+EDGE-S1# show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "bgp 65000", distance 20, metric 0, candidate default path
+  Tag 64602, type external
+  Last update from 198.51.100.26 02:23:13 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.26, from 198.51.100.26, 02:23:13 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 64602
+      MPLS label: none
+
+==============================================================================
+[t275_s9_OR-2_raw.log]
+узел OR-2 · сценарий S9 · замер · ping 198.51.100.129 repeat 5 timeout 1; ping 198.51.100.145 repeat 5 timeout 1
+исходный заголовок снимка: узел OR-2 | хост-время 2026-12-14 22:57:17 MSK | prompt=OR-2#
+------------------------------------------------------------------------------
+OR-2# ping 198.51.100.129 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.129, timeout is 1 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+OR-2# ping 198.51.100.145 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.145, timeout is 1 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+
+==============================================================================
+[t275_s9_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий S9 · замер · ping 10.1.10.1; ping 198.51.100.65; ping 10.1.140.10  +2
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-14 22:55:37 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 10.1.10.1
+84 bytes from 10.1.10.1 icmp_seq=1 ttl=255 time=0.467 ms
+84 bytes from 10.1.10.1 icmp_seq=2 ttl=255 time=0.501 ms
+84 bytes from 10.1.10.1 icmp_seq=3 ttl=255 time=0.314 ms
+84 bytes from 10.1.10.1 icmp_seq=4 ttl=255 time=0.472 ms
+84 bytes from 10.1.10.1 icmp_seq=5 ttl=255 time=0.475 ms
+PC-HQ1> ping 198.51.100.65
+84 bytes from 198.51.100.65 icmp_seq=1 ttl=253 time=0.776 ms
+84 bytes from 198.51.100.65 icmp_seq=2 ttl=253 time=0.675 ms
+84 bytes from 198.51.100.65 icmp_seq=3 ttl=253 time=0.610 ms
+84 bytes from 198.51.100.65 icmp_seq=4 ttl=253 time=0.752 ms
+84 bytes from 198.51.100.65 icmp_seq=5 ttl=253 time=0.707 ms
+PC-HQ1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=255 time=0.400 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=255 time=0.390 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=255 time=0.324 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=255 time=0.447 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=255 time=0.432 ms
+PC-HQ1> ping 10.5.230.10
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=255 time=0.605 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=255 time=0.590 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=255 time=0.659 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=255 time=0.482 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=255 time=0.669 ms
+PC-HQ1> ping 10.5.250.10
+84 bytes from 10.5.250.10 icmp_seq=1 ttl=255 time=0.464 ms
+84 bytes from 10.5.250.10 icmp_seq=2 ttl=255 time=0.494 ms
+84 bytes from 10.5.250.10 icmp_seq=3 ttl=255 time=0.491 ms
+84 bytes from 10.5.250.10 icmp_seq=4 ttl=255 time=0.720 ms
+84 bytes from 10.5.250.10 icmp_seq=5 ttl=255 time=0.656 ms
+### узел PC-HQ1 | VPCS | хост-время 2026-12-14 22:58:54 MSK
+PC-HQ1> ping 10.1.10.1
+84 bytes from 10.1.10.1 icmp_seq=1 ttl=255 time=0.359 ms
+84 bytes from 10.1.10.1 icmp_seq=2 ttl=255 time=0.472 ms
+84 bytes from 10.1.10.1 icmp_seq=3 ttl=255 time=0.390 ms
+84 bytes from 10.1.10.1 icmp_seq=4 ttl=255 time=0.310 ms
+84 bytes from 10.1.10.1 icmp_seq=5 ttl=255 time=0.443 ms
+PC-HQ1> ping 198.51.100.65
+84 bytes from 198.51.100.65 icmp_seq=1 ttl=253 time=0.846 ms
+84 bytes from 198.51.100.65 icmp_seq=2 ttl=253 time=0.694 ms
+84 bytes from 198.51.100.65 icmp_seq=3 ttl=253 time=0.984 ms
+84 bytes from 198.51.100.65 icmp_seq=4 ttl=253 time=0.676 ms
+84 bytes from 198.51.100.65 icmp_seq=5 ttl=253 time=0.579 ms
+PC-HQ1> ping 10.5.230.10
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=255 time=0.612 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=255 time=0.424 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=255 time=0.622 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=255 time=0.575 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=255 time=0.570 ms
+
+==============================================================================
+[t275_s9_PC-N1_raw.log]
+узел PC-N1 · сценарий S9 · замер · ping 10.2.10.1; ping 198.51.100.65; ping 10.1.140.10  +1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-14 22:56:18 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.307 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.524 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.540 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.416 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.544 ms
+PC-N1> ping 198.51.100.65
+84 bytes from 198.51.100.65 icmp_seq=1 ttl=254 time=0.706 ms
+84 bytes from 198.51.100.65 icmp_seq=2 ttl=254 time=0.659 ms
+84 bytes from 198.51.100.65 icmp_seq=3 ttl=254 time=0.538 ms
+84 bytes from 198.51.100.65 icmp_seq=4 ttl=254 time=0.763 ms
+84 bytes from 198.51.100.65 icmp_seq=5 ttl=254 time=0.617 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=0.919 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=0.899 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=0.762 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=0.995 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=0.900 ms
+PC-N1> ping 10.5.240.10
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=251 time=1.179 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=251 time=1.310 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=251 time=1.305 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=251 time=1.279 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=251 time=1.371 ms
+
+==============================================================================
+[t321_s9b_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий S9b · замер · show ip route 198.51.100.144; show ip bgp 198.51.100.144; show ip nat translations | include 198.51.100.1
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-14 23:45:29 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show clock
+20:45:29.707 UTC Mon Dec 14 2026
+EDGE-HQ1# show ip route 198.51.100.144
+Routing entry for 198.51.100.144/28
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+EDGE-HQ1# show ip bgp 198.51.100.144
+BGP routing table entry for 198.51.100.144/28, version 40
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     14         16        
+  Refresh Epoch 1
+  Local
+    0.0.0.0 from 0.0.0.0 (10.255.255.1)
+      Origin IGP, metric 0, localpref 100, weight 32768, valid, sourced, local, best
+      rx pathid: 0, tx pathid: 0x0
+EDGE-HQ1# show ip nat translations | include 198.51.100.1
+icmp 198.51.100.101:22869 10.1.10.11:22869 198.51.100.65:22869 198.51.100.65:22869
+icmp 198.51.100.101:23125 10.1.10.11:23125 198.51.100.65:23125 198.51.100.65:23125
+icmp 198.51.100.101:23381 10.1.10.11:23381 198.51.100.65:23381 198.51.100.65:23381
+icmp 198.51.100.101:23637 10.1.10.11:23637 198.51.100.65:23637 198.51.100.65:23637
+icmp 198.51.100.101:23893 10.1.10.11:23893 198.51.100.65:23893 198.51.100.65:23893
+icmp 198.51.100.101:12373 10.1.20.100:12373 198.51.100.70:12373 198.51.100.70:12373
+icmp 198.51.100.101:12629 10.1.20.100:12629 198.51.100.70:12629 198.51.100.70:12629
+icmp 198.51.100.101:12885 10.1.20.100:12885 198.51.100.70:12885 198.51.100.70:12885
+icmp 198.51.100.101:13141 10.1.20.100:13141 198.51.100.70:13141 198.51.100.70:13141
+icmp 198.51.100.101:13397 10.1.20.100:13397 198.51.100.70:13397 198.51.100.70:13397
+icmp 198.51.100.101:14421 10.1.20.100:14421 198.51.100.67:14421 198.51.100.67:14421
+icmp 198.51.100.101:14677 10.1.20.100:14677 198.51.100.67:14677 198.51.100.67:14677
+icmp 198.51.100.101:14933 10.1.20.100:14933 198.51.100.67:14933 198.51.100.67:14933
+icmp 198.51.100.101:15189 10.1.20.100:15189 198.51.100.67:15189 198.51.100.67:15189
+icmp 198.51.100.101:15445 10.1.20.100:15445 198.51.100.67:15445 198.51.100.67:15445
+--- 198.51.100.129     10.1.150.10        ---                ---
+--- 198.51.100.145     10.5.250.10        ---                ---
+
+==============================================================================
+[t321_s9b_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий S9b · замер · interface Loopback0; shutdown; interface Ethernet0/0  +4
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-14 23:43:10 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-HQ2# interface Loopback0
+
+EDGE-HQ2#  shutdown
+
+EDGE-HQ2# interface Ethernet0/0
+
+EDGE-HQ2#  shutdown
+
+EDGE-HQ2# interface Ethernet0/1
+
+EDGE-HQ2#  shutdown
+
+EDGE-HQ2# interface Ethernet0/2
+
+EDGE-HQ2#  shutdown
+
+EDGE-HQ2# end
+
+### узел EDGE-HQ2 | хост-время 2026-12-14 23:46:11 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-HQ2# interface Loopback0
+
+EDGE-HQ2#  no shutdown
+
+EDGE-HQ2# interface Ethernet0/0
+
+EDGE-HQ2#  no shutdown
+
+EDGE-HQ2# interface Ethernet0/1
+
+EDGE-HQ2#  no shutdown
+
+EDGE-HQ2# interface Ethernet0/2
+
+EDGE-HQ2#  no shutdown
+
+EDGE-HQ2# end
+
+### узел EDGE-HQ2 | хост-время 2026-12-14 23:47:32 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000      28      37      372    0    0 00:00:50       12
+10.255.255.3    4        65000      23      43      372    0    0 00:00:53        0
+10.255.255.4    4        65000      26      45      372    0    0 00:01:02        0
+198.51.100.6    4        64602      38      36      372    0    0 00:01:14        4
+
+==============================================================================
+[t321_s9b_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий S9b · замер · ping 10.1.10.1; ping 198.51.100.65; ping 198.51.100.145
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-14 23:45:04 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 10.1.10.1
+84 bytes from 10.1.10.1 icmp_seq=1 ttl=255 time=0.277 ms
+84 bytes from 10.1.10.1 icmp_seq=2 ttl=255 time=0.423 ms
+84 bytes from 10.1.10.1 icmp_seq=3 ttl=255 time=0.372 ms
+84 bytes from 10.1.10.1 icmp_seq=4 ttl=255 time=0.384 ms
+84 bytes from 10.1.10.1 icmp_seq=5 ttl=255 time=0.354 ms
+PC-HQ1> ping 198.51.100.65
+84 bytes from 198.51.100.65 icmp_seq=1 ttl=253 time=0.816 ms
+84 bytes from 198.51.100.65 icmp_seq=2 ttl=253 time=0.766 ms
+84 bytes from 198.51.100.65 icmp_seq=3 ttl=253 time=0.667 ms
+84 bytes from 198.51.100.65 icmp_seq=4 ttl=253 time=0.756 ms
+84 bytes from 198.51.100.65 icmp_seq=5 ttl=253 time=0.634 ms
+PC-HQ1> ping 198.51.100.145
+*10.255.0.1 icmp_seq=1 ttl=254 time=0.622 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=2 ttl=254 time=1.043 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=3 ttl=254 time=0.670 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=4 ttl=254 time=0.655 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=5 ttl=254 time=0.553 ms (ICMP type:3, code:1, Destination host unreachable)
+
+==============================================================================
+[t321_s9b_VT-2_raw.log]
+узел VT-2 · сценарий S9b · замер · show ip route 0.0.0.0; show ip route 198.51.100.129; show ip bgp 198.51.100.129  +6
+исходный заголовок снимка: узел VT-2 | хост-время 2026-12-14 23:45:30 MSK | prompt=VT-2#
+------------------------------------------------------------------------------
+VT-2# show clock
+*20:45:30.612 UTC Mon Dec 14 2026
+VT-2# show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "bgp 64602", distance 20, metric 0, candidate default path
+  Tag 64603, type external
+  Last update from 198.51.100.54 03:11:44 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.54, from 198.51.100.54, 03:11:44 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 1
+      Route tag 64603
+      MPLS label: none
+VT-2# show ip route 198.51.100.129
+Routing entry for 198.51.100.128/28
+  Known via "bgp 64602", distance 20, metric 0
+  Tag 64603, type external
+  Last update from 198.51.100.54 00:02:13 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.54, from 198.51.100.54, 00:02:13 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 3
+      Route tag 64603
+      MPLS label: none
+VT-2# show ip bgp 198.51.100.129
+BGP routing table entry for 198.51.100.128/28, version 80
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1          3         
+  Refresh Epoch 1
+  64603 64601 65001
+    198.51.100.54 from 198.51.100.54 (198.51.100.70)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+VT-2# show ip route 198.51.100.145
+Routing entry for 198.51.100.144/28
+  Known via "bgp 64602", distance 20, metric 0
+  Tag 64603, type external
+  Last update from 198.51.100.54 00:02:13 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.54, from 198.51.100.54, 00:02:13 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 3
+      Route tag 64603
+      MPLS label: none
+VT-2# show ip bgp 198.51.100.145
+BGP routing table entry for 198.51.100.144/28, version 81
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1          3         
+  Refresh Epoch 1
+  64603 64601 65001
+    198.51.100.54 from 198.51.100.54 (198.51.100.70)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+VT-2# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.25   4        65005    3773    3799       81    0    0 03:12:33        2
+198.51.100.45   4        64602     231     239       81    0    0 03:12:39        0
+198.51.100.54   4        64603    3784    3790       81    0    0 03:12:37        9
+### узел VT-2 | хост-время 2026-12-14 23:45:31 MSK | prompt=VT-2#
+VT-2# ping 198.51.100.129 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.129, timeout is 1 seconds:
+.....
+Success rate is 0 percent (0/5)
+VT-2# ping 198.51.100.145 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.145, timeout is 1 seconds:
+.....
+Success rate is 0 percent (0/5)
+VT-2# telnet 198.51.100.145 25
+Trying 198.51.100.145, 25 ... 
+% Connection timed out; remote host not responding

@@ -1,0 +1,324 @@
+# server-emulation-null0.log
+
+Граница эмуляции серверов: как рождалась плавающая статика с Null0 и «чёрная дыра».
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t342_overlay_pre_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий Граница эмуляции серверов · до отказа · show ip route 10.5.0.0; show ip route 10.5.230.10; show ipv6 route FD00:5::/32  +1
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 00:27:32 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+21:27:33.981 UTC Mon Dec 14 2026
+EDGE-N1# show ip route 10.5.0.0
+% Subnet not in table
+EDGE-N1# show ip route 10.5.230.10
+% Subnet not in table
+EDGE-N1# show ipv6 route FD00:5::/32
+Routing entry for FD00:5::/32
+  Known via "bgp 65000", distance 20, metric 0, type external
+  Route count is 1/1, share count 0
+  Routing paths:
+    FE80::A8BB:CCFF:FE00:1010, Ethernet0/0
+      MPLS label: nolabel
+      Last updated 00:49:10 ago
+EDGE-N1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+198.51.100.13     0   FULL/  -        00:00:32    10.255.254.2    Tunnel0
+198.51.100.9      0   FULL/  -        00:00:31    10.255.254.1    Tunnel0
+
+==============================================================================
+[t342_overlay_fail_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий Граница эмуляции серверов · в момент отказа · show ip route 10.5.0.0; show ip route 10.5.230.10; show ipv6 route FD00:5::/32  +2
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 00:33:21 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+21:33:22.639 UTC Mon Dec 14 2026
+EDGE-N1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:04:31 ago
+  Routing Descriptor Blocks:
+    10.255.254.2, from 198.51.100.13, 00:04:31 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+  * 10.255.254.1, from 198.51.100.9, 00:04:32 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+EDGE-N1# show ip route 10.5.230.10
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:04:31 ago
+  Routing Descriptor Blocks:
+    10.255.254.2, from 198.51.100.13, 00:04:31 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+  * 10.255.254.1, from 198.51.100.9, 00:04:32 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+EDGE-N1# show ipv6 route FD00:5::/32
+Routing entry for FD00:5::/32
+  Known via "bgp 65000", distance 20, metric 0, type external
+  Route count is 1/1, share count 0
+  Routing paths:
+    FE80::A8BB:CCFF:FE00:1010, Ethernet0/0
+      MPLS label: nolabel
+      Last updated 00:54:59 ago
+EDGE-N1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+198.51.100.13     0   FULL/  -        00:00:33    10.255.254.2    Tunnel0
+198.51.100.9      0   FULL/  -        00:00:35    10.255.254.1    Tunnel0
+EDGE-N1# show ip route 10.1.0.0
+Routing entry for 10.1.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:14:31 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.2, from 198.51.100.13, 00:14:31 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+    10.255.254.1, from 198.51.100.9, 00:14:31 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+
+==============================================================================
+[t342_overlay_fail_PC-N1_raw.log]
+узел PC-N1 · сценарий Граница эмуляции серверов · в момент отказа · ping 10.5.230.10; ping 10.5.240.10; ping 10.2.10.1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 00:32:06 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.5.230.10
+*10.255.254.1 icmp_seq=1 ttl=253 time=0.791 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=2 ttl=253 time=0.915 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=3 ttl=253 time=0.970 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=4 ttl=253 time=0.930 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=5 ttl=253 time=0.942 ms (ICMP type:3, code:1, Destination host unreachable)
+PC-N1> ping 10.5.240.10
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=253 time=1.320 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=253 time=1.189 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=253 time=1.199 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=253 time=1.154 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=253 time=1.094 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.527 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.496 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.538 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.521 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.476 ms
+
+==============================================================================
+[t342_overlay_on_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий Граница эмуляции серверов · в момент отказа · interface Loopback0; no shutdown; interface Ethernet0/0  +2
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-15 00:33:22 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE-HQ1# interface Loopback0
+
+CORE-HQ1#  no shutdown
+
+CORE-HQ1# interface Ethernet0/0
+
+CORE-HQ1#  no shutdown
+
+CORE-HQ1# interface Ethernet0/1
+
+CORE-HQ1#  no shutdown
+
+CORE-HQ1# interface Ethernet0/2
+
+CORE-HQ1#  no shutdown
+
+CORE-HQ1# end
+
+CORE-HQ1# show clock
+21:33:24.500 UTC Mon Dec 14 2026
+
+==============================================================================
+[t342_overlay_after_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий Граница эмуляции серверов · после возврата · show ip route 10.5.0.0; show ip route 10.5.230.10; show ipv6 route FD00:5::/32  +1
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 00:29:49 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+21:29:51.204 UTC Mon Dec 14 2026
+EDGE-N1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:00:59 ago
+  Routing Descriptor Blocks:
+    10.255.254.2, from 198.51.100.13, 00:00:59 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+  * 10.255.254.1, from 198.51.100.9, 00:01:00 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+EDGE-N1# show ip route 10.5.230.10
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:00:59 ago
+  Routing Descriptor Blocks:
+    10.255.254.2, from 198.51.100.13, 00:00:59 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+  * 10.255.254.1, from 198.51.100.9, 00:01:00 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+EDGE-N1# show ipv6 route FD00:5::/32
+Routing entry for FD00:5::/32
+  Known via "bgp 65000", distance 20, metric 0, type external
+  Route count is 1/1, share count 0
+  Routing paths:
+    FE80::A8BB:CCFF:FE00:1010, Ethernet0/0
+      MPLS label: nolabel
+      Last updated 00:51:27 ago
+EDGE-N1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+198.51.100.13     0   FULL/  -        00:00:36    10.255.254.2    Tunnel0
+198.51.100.9      0   FULL/  -        00:00:36    10.255.254.1    Tunnel0
+
+==============================================================================
+[t342_overlay_rev_PC-N1_raw.log]
+узел PC-N1 · сценарий Граница эмуляции серверов · проверка возврата · ping 10.5.230.10; ping 10.5.240.10; ping 10.2.10.1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 00:35:53 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.5.230.10
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=253 time=1.447 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=253 time=1.433 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=253 time=1.756 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=253 time=1.449 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=253 time=1.733 ms
+PC-N1> ping 10.5.240.10
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=253 time=1.227 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=253 time=1.322 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=253 time=1.151 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=253 time=1.207 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=253 time=1.215 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.440 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.558 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.417 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.428 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.424 ms
+
+==============================================================================
+[t343_blackhole_pre_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий Граница эмуляции серверов · до отказа · show ip cef 10.5.230.10 detail; show ip cef 10.5.240.10 detail; show ip route 10.5.0.0
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 00:39:02 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+21:39:03.730 UTC Mon Dec 14 2026
+EDGE-N1# show ip cef 10.5.230.10 detail
+10.5.0.0/16, epoch 0, per-destination sharing
+  nexthop 10.255.254.1 Tunnel0
+  nexthop 10.255.254.2 Tunnel0
+EDGE-N1# show ip cef 10.5.240.10 detail
+10.5.0.0/16, epoch 0, per-destination sharing
+  nexthop 10.255.254.1 Tunnel0
+  nexthop 10.255.254.2 Tunnel0
+EDGE-N1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:10:12 ago
+  Routing Descriptor Blocks:
+    10.255.254.2, from 198.51.100.13, 00:10:12 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+  * 10.255.254.1, from 198.51.100.9, 00:10:13 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+
+==============================================================================
+[t343_blackhole_w1_PC-N1_raw.log]
+узел PC-N1 · сценарий Граница эмуляции серверов · серия в окне · ping 10.5.230.10; ping 10.5.240.10; ping 10.2.10.1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 00:41:18 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.5.230.10
+*10.255.254.1 icmp_seq=1 ttl=253 time=0.859 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=2 ttl=253 time=0.916 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=3 ttl=253 time=0.748 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=4 ttl=253 time=5.090 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.254.1 icmp_seq=5 ttl=253 time=0.891 ms (ICMP type:3, code:1, Destination host unreachable)
+PC-N1> ping 10.5.240.10
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=253 time=1.165 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=253 time=1.565 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=253 time=1.299 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=253 time=1.165 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=253 time=1.335 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.436 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.448 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.526 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.394 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.425 ms
+
+==============================================================================
+[t343_blackhole_fix_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий Граница эмуляции серверов · правка конфигурации · ip route 10.5.0.0 255.255.0.0 Null0 254; ipv6 route FD00:5::/32 Null0 254; show ip route 10.5.0.0  +1
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 00:45:53 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-HQ1# ip route 10.5.0.0 255.255.0.0 Null0 254
+
+EDGE-HQ1# ipv6 route FD00:5::/32 Null0 254
+
+EDGE-HQ1# end
+
+EDGE-HQ1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Redistributing via ospf 1, bgp 65000
+  Advertised by bgp 65000 route-map DMVPN-IN
+  Last update from 10.255.254.2 on Tunnel0, 00:00:00 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.2, from 198.51.100.13, 00:00:00 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+EDGE-HQ1# show ipv6 route FD00:5::/32
+Routing entry for FD00:5::/32
+  Known via "static", distance 254, metric 0
+  Redistributing via ospf 2
+  Route count is 1/1, share count 0
+  Routing paths:
+    directly connected via Null0
+      Last updated 00:00:00 ago
+EDGE-HQ1# show clock
+.21:45:55.410 UTC Mon Dec 14 2026
+
+==============================================================================
+[t343_blackhole_fixed_PC-N1_raw.log]
+узел PC-N1 · сценарий Граница эмуляции серверов · после правки · ping 10.5.230.10; ping 10.5.240.10; ping 10.2.10.1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 00:46:24 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.5.230.10
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=253 time=1.299 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=253 time=1.354 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=253 time=1.146 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=253 time=1.296 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=253 time=1.182 ms
+PC-N1> ping 10.5.240.10
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=253 time=1.049 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=253 time=1.216 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=253 time=1.162 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=253 time=1.248 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=253 time=1.234 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.392 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.509 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.428 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.443 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.412 ms
+
+==============================================================================
+[t343_blackhole_rev_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий Граница эмуляции серверов · проверка возврата · show ip cef 10.5.230.10 detail; show ip cef 10.5.240.10 detail; show ip route 10.5.0.0
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 00:51:25 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+21:51:27.381 UTC Mon Dec 14 2026
+EDGE-N1# show ip cef 10.5.230.10 detail
+10.5.0.0/16, epoch 0
+  nexthop 10.255.254.2 Tunnel0
+EDGE-N1# show ip cef 10.5.240.10 detail
+10.5.0.0/16, epoch 0
+  nexthop 10.255.254.2 Tunnel0
+EDGE-N1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:22:36 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.2, from 198.51.100.13, 00:22:36 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1

@@ -1,0 +1,704 @@
+# S12_north-no-orion.log
+
+S12: у «Севера» отключён основной провайдер «Орион» - интернет, оверлей, обе серверные.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t620_s12_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий S12 · замер · show ip route 0.0.0.0; show ip bgp summary | begin Neighbor; show dmvpn | include Legend:|UP|DOWN|NHRP  +3
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 23:07:51 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show clock
+20:07:53.076 UTC Tue Dec 15 2026
+EDGE-HQ1# show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "bgp 65000", distance 20, metric 0, candidate default path
+  Tag 64601, type external
+  Last update from 198.51.100.2 00:06:46 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.2, from 198.51.100.2, 00:06:46 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 64601
+      MPLS label: none
+EDGE-HQ1# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.2    4        65000      40      39      793    0    0 00:01:28        7
+10.255.255.3    4        65000      34      46      793    0    0 00:01:34        0
+10.255.255.4    4        65000      34      43      793    0    0 00:01:25        0
+198.51.100.2    4        64601     147     142      793    0    0 00:06:46        4
+EDGE-HQ1# show dmvpn | include Legend:|UP|DOWN|NHRP
+Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete
+	# Ent --> Number of NHRP entries with same NBMA peer
+Interface: Tunnel0, IPv4 NHRP Details 
+Type:Spoke, NHRP Peers:4, 
+     1 198.51.100.13      10.255.254.2  NHRP    never    SC
+     1 198.51.100.29     10.255.254.11  NHRP    never    SC
+     1 198.51.100.33     10.255.254.12  NHRP    never    SC
+     1 198.51.100.37     10.255.254.13  NHRP    never    SC
+EDGE-HQ1# show ip ospf neighbor | include FULL|DOWN
+198.51.100.13     0   FULL/  -        00:00:11    10.255.254.2    Tunnel0
+10.255.255.13     0   FULL/  -        00:00:11    10.255.254.13   Tunnel0
+10.255.255.12     0   FULL/  -        00:00:10    10.255.254.12   Tunnel0
+10.255.255.11     0   FULL/  -        00:00:10    10.255.254.11   Tunnel0
+10.255.255.3      0   FULL/  -        00:00:34    10.255.0.2      Ethernet0/0
+EDGE-HQ1# show ip nat translations | include 198.51.100.1
+icmp 198.51.100.101:2206 10.1.10.11:2206  198.51.100.69:2206 198.51.100.69:2206
+icmp 198.51.100.101:2462 10.1.10.11:2462  198.51.100.69:2462 198.51.100.69:2462
+icmp 198.51.100.101:1028 10.1.10.11:2718  198.51.100.69:2718 198.51.100.69:1028
+icmp 198.51.100.101:1029 10.1.10.11:2974  198.51.100.69:2974 198.51.100.69:1029
+icmp 198.51.100.101:1030 10.1.10.11:3230  198.51.100.69:3230 198.51.100.69:1030
+icmp 198.51.100.101:1031 10.1.10.11:3486  198.51.100.69:3486 198.51.100.69:1031
+icmp 198.51.100.101:63389 10.1.10.11:63389 198.51.100.6:63389 198.51.100.6:63389
+icmp 198.51.100.101:63645 10.1.10.11:63645 198.51.100.6:63645 198.51.100.6:63645
+icmp 198.51.100.101:1025 10.1.10.11:63901 198.51.100.6:63901 198.51.100.6:1025
+icmp 198.51.100.101:64413 10.1.10.11:64413 198.51.100.6:64413 198.51.100.6:64413
+icmp 198.51.100.101:64669 10.1.10.11:64669 198.51.100.6:64669 198.51.100.6:64669
+icmp 198.51.100.101:64925 10.1.10.11:64925 198.51.100.6:64925 198.51.100.6:64925
+icmp 198.51.100.101:2718 10.1.20.100:2718 198.51.100.69:2718 198.51.100.69:2718
+icmp 198.51.100.101:2974 10.1.20.100:2974 198.51.100.69:2974 198.51.100.69:2974
+icmp 198.51.100.101:3230 10.1.20.100:3230 198.51.100.69:3230 198.51.100.69:3230
+icmp 198.51.100.101:3486 10.1.20.100:3486 198.51.100.69:3486 198.51.100.69:3486
+icmp 198.51.100.101:3742 10.1.20.100:3742 198.51.100.69:3742 198.51.100.69:3742
+icmp 198.51.100.101:3998 10.1.20.100:3998 198.51.100.69:3998 198.51.100.69:3998
+icmp 198.51.100.101:1024 10.1.20.100:63389 198.51.100.6:63389 198.51.100.6:1024
+icmp 198.51.100.101:63901 10.1.20.100:63901 198.51.100.6:63901 198.51.100.6:63901
+icmp 198.51.100.101:64157 10.1.20.100:64157 198.51.100.6:64157 198.51.100.6:64157
+icmp 198.51.100.101:1026 10.1.20.100:64413 198.51.100.6:64413 198.51.100.6:1026
+icmp 198.51.100.101:1027 10.1.20.100:64925 198.51.100.6:64925 198.51.100.6:1027
+icmp 198.51.100.101:65437 10.1.20.100:65437 198.51.100.6:65437 198.51.100.6:65437
+--- 198.51.100.129     10.1.150.10        ---                ---
+icmp 198.51.100.145:63133 10.5.250.10:63133 198.51.100.163:63133 198.51.100.163:63133
+icmp 198.51.100.145:63133 10.5.250.10:63133 198.51.100.195:63133 198.51.100.195:63133
+icmp 198.51.100.145:63389 10.5.250.10:63389 198.51.100.163:63389 198.51.100.163:63389
+icmp 198.51.100.145:63389 10.5.250.10:63389 198.51.100.195:63389 198.51.100.195:63389
+icmp 198.51.100.145:63645 10.5.250.10:63645 198.51.100.163:63645 198.51.100.163:63645
+icmp 198.51.100.145:63645 10.5.250.10:63645 198.51.100.195:63645 198.51.100.195:63645
+icmp 198.51.100.145:63901 10.5.250.10:63901 198.51.100.163:63901 198.51.100.163:63901
+icmp 198.51.100.145:63901 10.5.250.10:63901 198.51.100.195:63901 198.51.100.195:63901
+icmp 198.51.100.145:64157 10.5.250.10:64157 198.51.100.163:64157 198.51.100.163:64157
+icmp 198.51.100.145:64157 10.5.250.10:64157 198.51.100.195:64157 198.51.100.195:64157
+icmp 198.51.100.145:64413 10.5.250.10:64413 198.51.100.163:64413 198.51.100.163:64413
+icmp 198.51.100.145:64413 10.5.250.10:64413 198.51.100.195:64413 198.51.100.195:64413
+--- 198.51.100.145     10.5.250.10        ---                ---
+EDGE-HQ1# show ip nat translations | include Total
+
+==============================================================================
+[t620_s12_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S12 · замер · show ip route 0.0.0.0; show ip bgp summary | begin Neighbor; show dmvpn | include Legend:|UP|DOWN|NHRP  +3
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 23:07:50 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+20:07:52.587 UTC Tue Dec 15 2026
+EDGE-N1# show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "bgp 65000", distance 20, metric 0, candidate default path
+  Tag 64601, type external
+  Last update from 198.51.100.18 00:32:57 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.18, from 198.51.100.18, 00:32:57 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 64601
+      MPLS label: none
+EDGE-N1# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.18   4        64601     668     649      234    0    0 00:32:56        7
+198.51.100.30   4        64603    3254    3218      234    0    0 02:44:27        0
+EDGE-N1# show dmvpn | include Legend:|UP|DOWN|NHRP
+Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete
+	# Ent --> Number of NHRP entries with same NBMA peer
+Interface: Tunnel0, IPv4 NHRP Details 
+Type:Spoke, NHRP Peers:2, 
+     1 198.51.100.9       10.255.254.1    UP 00:06:45     S
+     1 198.51.100.13      10.255.254.2    UP 23:21:34     S
+EDGE-N1# show ip ospf neighbor | include FULL|DOWN
+198.51.100.9      0   FULL/  -        00:00:09    10.255.254.1    Tunnel0
+198.51.100.13     0   FULL/  -        00:00:09    10.255.254.2    Tunnel0
+EDGE-N1# show ip nat translations | include 198.51.100.1
+icmp 198.51.100.163:63133 10.2.10.12:63133 198.51.100.145:63133 198.51.100.145:63133
+icmp 198.51.100.163:63389 10.2.10.12:63389 198.51.100.145:63389 198.51.100.145:63389
+icmp 198.51.100.163:63645 10.2.10.12:63645 198.51.100.145:63645 198.51.100.145:63645
+icmp 198.51.100.163:63901 10.2.10.12:63901 198.51.100.145:63901 198.51.100.145:63901
+icmp 198.51.100.163:64157 10.2.10.12:64157 198.51.100.145:64157 198.51.100.145:64157
+icmp 198.51.100.163:64413 10.2.10.12:64413 198.51.100.145:64413 198.51.100.145:64413
+tcp 198.51.100.161:25  10.2.20.10:25      ---                ---
+EDGE-N1# show ip nat translations | include Total
+
+### EDGE-N1 | конфиг | 2026-12-15 23:07:59 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/0
+   shutdown
+
+### EDGE-N1 | конфиг | 2026-12-15 23:10:44 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/0
+   no shutdown
+
+==============================================================================
+[t621_s12_win_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S12 · окно отказа · show ip interface brief | include Ethernet0|Loopback0; show ip route 0.0.0.0; show ip bgp summary | begin Neighbor  +4
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 23:08:02 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+20:08:03.970 UTC Tue Dec 15 2026
+EDGE-N1# show ip interface brief | include Ethernet0|Loopback0
+Ethernet0/0                198.51.100.17   YES NVRAM  administratively down down    
+Ethernet0/1                unassigned      YES NVRAM  up                    up      
+Ethernet0/1.10             10.2.10.1       YES NVRAM  up                    up      
+Ethernet0/1.20             10.2.20.129     YES manual up                    up      
+Ethernet0/1.30             10.2.30.129     YES manual up                    up      
+Ethernet0/1.99             10.2.99.1       YES NVRAM  up                    up      
+Ethernet0/2                198.51.100.29   YES NVRAM  up                    up      
+Ethernet0/3                unassigned      YES NVRAM  administratively down down    
+Loopback0                  10.255.255.11   YES NVRAM  up                    up      
+### узел EDGE-N1 | хост-время 2026-12-15 23:08:14 MSK | prompt=EDGE-N1#
+EDGE-N1# show clock
+20:08:16.236 UTC Tue Dec 15 2026
+EDGE-N1# show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "static", distance 200, metric 0, candidate default path
+  Redistributing via ospf 2
+  Routing Descriptor Blocks:
+  * 198.51.100.30
+      Route metric is 0, traffic share count is 1
+EDGE-N1# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.18   4        64601       0       0        1    0    0 00:00:14 Idle
+198.51.100.30   4        64603    3262    3225      241    0    0 02:44:51        0
+EDGE-N1# show dmvpn | include Legend:|UP|DOWN|NHRP
+Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete
+	# Ent --> Number of NHRP entries with same NBMA peer
+Interface: Tunnel0, IPv4 NHRP Details 
+Type:Spoke, NHRP Peers:2, 
+     1 198.51.100.9       10.255.254.1    UP 00:07:09     S
+     1 198.51.100.13      10.255.254.2    UP 23:21:57     S
+EDGE-N1# show ip ospf neighbor | include FULL|DOWN
+198.51.100.9      0   FULL/  -        00:00:11    10.255.254.1    Tunnel0
+198.51.100.13     0   FULL/  -        00:00:11    10.255.254.2    Tunnel0
+EDGE-N1# show ip nat translations | include 198.51.100.1
+icmp 198.51.100.163:63133 10.2.10.12:63133 198.51.100.145:63133 198.51.100.145:63133
+icmp 198.51.100.163:63389 10.2.10.12:63389 198.51.100.145:63389 198.51.100.145:63389
+icmp 198.51.100.163:63645 10.2.10.12:63645 198.51.100.145:63645 198.51.100.145:63645
+icmp 198.51.100.163:63901 10.2.10.12:63901 198.51.100.145:63901 198.51.100.145:63901
+icmp 198.51.100.163:64157 10.2.10.12:64157 198.51.100.145:64157 198.51.100.145:64157
+icmp 198.51.100.163:64413 10.2.10.12:64413 198.51.100.145:64413 198.51.100.145:64413
+tcp 198.51.100.161:25  10.2.20.10:25      ---                ---
+EDGE-N1# show ip nat translations | include Total
+
+==============================================================================
+[t621_s12_win_PC-E1_raw.log]
+узел PC-E1 · сценарий S12 · окно отказа · ping 10.3.10.1; ping 10.5.230.10 -c 30 -w 1000; ping 198.51.100.129 -c 30 -w 1000  +1
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-15 23:07:51 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 10.3.10.1
+84 bytes from 10.3.10.1 icmp_seq=1 ttl=255 time=0.219 ms
+84 bytes from 10.3.10.1 icmp_seq=2 ttl=255 time=0.250 ms
+84 bytes from 10.3.10.1 icmp_seq=3 ttl=255 time=0.219 ms
+84 bytes from 10.3.10.1 icmp_seq=4 ttl=255 time=0.224 ms
+84 bytes from 10.3.10.1 icmp_seq=5 ttl=255 time=0.275 ms
+PC-E1> ping 10.5.230.10 -c 30 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.067 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=1.230 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.206 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.035 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.222 ms
+84 bytes from 10.5.230.10 icmp_seq=6 ttl=252 time=1.255 ms
+84 bytes from 10.5.230.10 icmp_seq=7 ttl=252 time=1.319 ms
+84 bytes from 10.5.230.10 icmp_seq=8 ttl=252 time=1.282 ms
+84 bytes from 10.5.230.10 icmp_seq=9 ttl=252 time=1.037 ms
+84 bytes from 10.5.230.10 icmp_seq=10 ttl=252 time=1.087 ms
+84 bytes from 10.5.230.10 icmp_seq=11 ttl=252 time=0.984 ms
+84 bytes from 10.5.230.10 icmp_seq=12 ttl=252 time=0.986 ms
+84 bytes from 10.5.230.10 icmp_seq=13 ttl=252 time=1.281 ms
+84 bytes from 10.5.230.10 icmp_seq=14 ttl=252 time=0.994 ms
+84 bytes from 10.5.230.10 icmp_seq=15 ttl=252 time=1.219 ms
+84 bytes from 10.5.230.10 icmp_seq=16 ttl=252 time=1.014 ms
+84 bytes from 10.5.230.10 icmp_seq=17 ttl=252 time=1.053 ms
+84 bytes from 10.5.230.10 icmp_seq=18 ttl=252 time=1.009 ms
+84 bytes from 10.5.230.10 icmp_seq=19 ttl=252 time=1.293 ms
+84 bytes from 10.5.230.10 icmp_seq=20 ttl=252 time=1.115 ms
+84 bytes from 10.5.230.10 icmp_seq=21 ttl=252 time=1.104 ms
+84 bytes from 10.5.230.10 icmp_seq=22 ttl=252 time=0.978 ms
+84 bytes from 10.5.230.10 icmp_seq=23 ttl=252 time=1.022 ms
+84 bytes from 10.5.230.10 icmp_seq=24 ttl=252 time=1.434 ms
+84 bytes from 10.5.230.10 icmp_seq=25 ttl=252 time=1.513 ms
+84 bytes from 10.5.230.10 icmp_seq=26 ttl=252 time=1.265 ms
+84 bytes from 10.5.230.10 icmp_seq=27 ttl=252 time=1.404 ms
+84 bytes from 10.5.230.10 icmp_seq=28 ttl=252 time=1.162 ms
+84 bytes from 10.5.230.10 icmp_seq=29 ttl=252 time=0.961 ms
+84 bytes from 10.5.230.10 icmp_seq=30 ttl=252 time=1.150 ms
+PC-E1> ping 198.51.100.129 -c 30 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=0.778 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=0.815 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.752 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.891 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.697 ms
+84 bytes from 198.51.100.129 icmp_seq=6 ttl=252 time=0.700 ms
+84 bytes from 198.51.100.129 icmp_seq=7 ttl=252 time=0.839 ms
+84 bytes from 198.51.100.129 icmp_seq=8 ttl=252 time=0.824 ms
+84 bytes from 198.51.100.129 icmp_seq=9 ttl=252 time=0.718 ms
+84 bytes from 198.51.100.129 icmp_seq=10 ttl=252 time=0.851 ms
+84 bytes from 198.51.100.129 icmp_seq=11 ttl=252 time=0.810 ms
+84 bytes from 198.51.100.129 icmp_seq=12 ttl=252 time=0.686 ms
+84 bytes from 198.51.100.129 icmp_seq=13 ttl=252 time=0.773 ms
+84 bytes from 198.51.100.129 icmp_seq=14 ttl=252 time=0.716 ms
+84 bytes from 198.51.100.129 icmp_seq=15 ttl=252 time=0.788 ms
+84 bytes from 198.51.100.129 icmp_seq=16 ttl=252 time=0.609 ms
+84 bytes from 198.51.100.129 icmp_seq=17 ttl=252 time=0.836 ms
+84 bytes from 198.51.100.129 icmp_seq=18 ttl=252 time=0.813 ms
+84 bytes from 198.51.100.129 icmp_seq=19 ttl=252 time=0.734 ms
+84 bytes from 198.51.100.129 icmp_seq=20 ttl=252 time=0.757 ms
+84 bytes from 198.51.100.129 icmp_seq=21 ttl=252 time=0.754 ms
+84 bytes from 198.51.100.129 icmp_seq=22 ttl=252 time=0.676 ms
+84 bytes from 198.51.100.129 icmp_seq=23 ttl=252 time=0.804 ms
+84 bytes from 198.51.100.129 icmp_seq=24 ttl=252 time=0.769 ms
+84 bytes from 198.51.100.129 icmp_seq=25 ttl=252 time=0.797 ms
+84 bytes from 198.51.100.129 icmp_seq=26 ttl=252 time=0.730 ms
+84 bytes from 198.51.100.129 icmp_seq=27 ttl=252 time=0.809 ms
+84 bytes from 198.51.100.129 icmp_seq=28 ttl=252 time=0.702 ms
+84 bytes from 198.51.100.129 icmp_seq=29 ttl=252 time=0.605 ms
+84 bytes from 198.51.100.129 icmp_seq=30 ttl=252 time=0.753 ms
+PC-E1> ping 198.51.100.145 -c 30 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.294 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.516 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.149 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.399 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.189 ms
+84 bytes from 198.51.100.145 icmp_seq=6 ttl=251 time=1.518 ms
+84 bytes from 198.51.100.145 icmp_seq=7 ttl=251 time=1.078 ms
+84 bytes from 198.51.100.145 icmp_seq=8 ttl=251 time=1.359 ms
+84 bytes from 198.51.100.145 icmp_seq=9 ttl=251 time=1.255 ms
+84 bytes from 198.51.100.145 icmp_seq=10 ttl=251 time=1.417 ms
+84 bytes from 198.51.100.145 icmp_seq=11 ttl=251 time=1.308 ms
+84 bytes from 198.51.100.145 icmp_seq=12 ttl=251 time=1.191 ms
+84 bytes from 198.51.100.145 icmp_seq=13 ttl=251 time=9.595 ms
+84 bytes from 198.51.100.145 icmp_seq=14 ttl=251 time=1.313 ms
+84 bytes from 198.51.100.145 icmp_seq=15 ttl=251 time=1.333 ms
+84 bytes from 198.51.100.145 icmp_seq=16 ttl=251 time=1.324 ms
+84 bytes from 198.51.100.145 icmp_seq=17 ttl=251 time=1.253 ms
+84 bytes from 198.51.100.145 icmp_seq=18 ttl=251 time=1.569 ms
+84 bytes from 198.51.100.145 icmp_seq=19 ttl=251 time=1.160 ms
+84 bytes from 198.51.100.145 icmp_seq=20 ttl=251 time=1.401 ms
+84 bytes from 198.51.100.145 icmp_seq=21 ttl=251 time=1.368 ms
+84 bytes from 198.51.100.145 icmp_seq=22 ttl=251 time=1.332 ms
+84 bytes from 198.51.100.145 icmp_seq=23 ttl=251 time=1.374 ms
+84 bytes from 198.51.100.145 icmp_seq=24 ttl=251 time=1.154 ms
+84 bytes from 198.51.100.145 icmp_seq=25 ttl=251 time=1.198 ms
+84 bytes from 198.51.100.145 icmp_seq=26 ttl=251 time=1.053 ms
+84 bytes from 198.51.100.145 icmp_seq=27 ttl=251 time=1.461 ms
+84 bytes from 198.51.100.145 icmp_seq=28 ttl=251 time=1.374 ms
+84 bytes from 198.51.100.145 icmp_seq=29 ttl=251 time=1.019 ms
+84 bytes from 198.51.100.145 icmp_seq=30 ttl=251 time=1.133 ms
+
+==============================================================================
+[t621_s12_win_PC-N1_raw.log]
+узел PC-N1 · сценарий S12 · окно отказа · ping 10.2.10.1; ping 10.1.140.10 -c 30 -w 1000; ping 10.5.230.10 -c 30 -w 1000  +2
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 23:07:51 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.349 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.493 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.306 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.340 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.422 ms
+PC-N1> ping 10.1.140.10 -c 30 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.247 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.076 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=0.970 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=1.197 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=0.913 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=253 time=1.361 ms
+84 bytes from 10.1.140.10 icmp_seq=7 ttl=253 time=1.091 ms
+84 bytes from 10.1.140.10 icmp_seq=8 ttl=253 time=1.143 ms
+84 bytes from 10.1.140.10 icmp_seq=9 ttl=253 time=1.262 ms
+84 bytes from 10.1.140.10 icmp_seq=10 ttl=253 time=1.116 ms
+84 bytes from 10.1.140.10 icmp_seq=11 ttl=253 time=0.953 ms
+84 bytes from 10.1.140.10 icmp_seq=12 ttl=253 time=0.967 ms
+84 bytes from 10.1.140.10 icmp_seq=13 ttl=253 time=1.267 ms
+84 bytes from 10.1.140.10 icmp_seq=14 ttl=253 time=1.049 ms
+84 bytes from 10.1.140.10 icmp_seq=15 ttl=253 time=1.475 ms
+84 bytes from 10.1.140.10 icmp_seq=16 ttl=253 time=0.992 ms
+84 bytes from 10.1.140.10 icmp_seq=17 ttl=253 time=1.062 ms
+84 bytes from 10.1.140.10 icmp_seq=18 ttl=253 time=1.075 ms
+84 bytes from 10.1.140.10 icmp_seq=19 ttl=253 time=1.143 ms
+84 bytes from 10.1.140.10 icmp_seq=20 ttl=253 time=1.228 ms
+84 bytes from 10.1.140.10 icmp_seq=21 ttl=253 time=1.116 ms
+84 bytes from 10.1.140.10 icmp_seq=22 ttl=253 time=0.828 ms
+84 bytes from 10.1.140.10 icmp_seq=23 ttl=253 time=1.399 ms
+84 bytes from 10.1.140.10 icmp_seq=24 ttl=253 time=1.156 ms
+84 bytes from 10.1.140.10 icmp_seq=25 ttl=253 time=1.122 ms
+84 bytes from 10.1.140.10 icmp_seq=26 ttl=253 time=1.085 ms
+84 bytes from 10.1.140.10 icmp_seq=27 ttl=253 time=1.338 ms
+84 bytes from 10.1.140.10 icmp_seq=28 ttl=253 time=0.923 ms
+84 bytes from 10.1.140.10 icmp_seq=29 ttl=253 time=0.887 ms
+84 bytes from 10.1.140.10 icmp_seq=30 ttl=253 time=2.029 ms
+PC-N1> ping 10.5.230.10 -c 30 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.544 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=1.488 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.338 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.348 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.425 ms
+84 bytes from 10.5.230.10 icmp_seq=6 ttl=252 time=1.347 ms
+84 bytes from 10.5.230.10 icmp_seq=7 ttl=252 time=1.595 ms
+84 bytes from 10.5.230.10 icmp_seq=8 ttl=252 time=1.380 ms
+84 bytes from 10.5.230.10 icmp_seq=9 ttl=252 time=1.350 ms
+84 bytes from 10.5.230.10 icmp_seq=10 ttl=252 time=1.694 ms
+84 bytes from 10.5.230.10 icmp_seq=11 ttl=252 time=1.437 ms
+84 bytes from 10.5.230.10 icmp_seq=12 ttl=252 time=1.352 ms
+84 bytes from 10.5.230.10 icmp_seq=13 ttl=252 time=1.452 ms
+84 bytes from 10.5.230.10 icmp_seq=14 ttl=252 time=1.290 ms
+84 bytes from 10.5.230.10 icmp_seq=15 ttl=252 time=1.762 ms
+84 bytes from 10.5.230.10 icmp_seq=16 ttl=252 time=1.486 ms
+84 bytes from 10.5.230.10 icmp_seq=17 ttl=252 time=1.342 ms
+84 bytes from 10.5.230.10 icmp_seq=18 ttl=252 time=1.430 ms
+84 bytes from 10.5.230.10 icmp_seq=19 ttl=252 time=1.501 ms
+84 bytes from 10.5.230.10 icmp_seq=20 ttl=252 time=1.597 ms
+84 bytes from 10.5.230.10 icmp_seq=21 ttl=252 time=1.499 ms
+84 bytes from 10.5.230.10 icmp_seq=22 ttl=252 time=1.471 ms
+84 bytes from 10.5.230.10 icmp_seq=23 ttl=252 time=1.682 ms
+84 bytes from 10.5.230.10 icmp_seq=24 ttl=252 time=1.402 ms
+84 bytes from 10.5.230.10 icmp_seq=25 ttl=252 time=1.617 ms
+84 bytes from 10.5.230.10 icmp_seq=26 ttl=252 time=1.516 ms
+84 bytes from 10.5.230.10 icmp_seq=27 ttl=252 time=1.758 ms
+84 bytes from 10.5.230.10 icmp_seq=28 ttl=252 time=1.230 ms
+84 bytes from 10.5.230.10 icmp_seq=29 ttl=252 time=1.443 ms
+84 bytes from 10.5.230.10 icmp_seq=30 ttl=252 time=1.340 ms
+PC-N1> ping 198.51.100.129 -c 30 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=250 time=1.225 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=250 time=1.179 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=250 time=1.178 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=250 time=1.259 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=250 time=1.334 ms
+84 bytes from 198.51.100.129 icmp_seq=6 ttl=250 time=1.220 ms
+84 bytes from 198.51.100.129 icmp_seq=7 ttl=250 time=1.322 ms
+84 bytes from 198.51.100.129 icmp_seq=8 ttl=250 time=1.495 ms
+84 bytes from 198.51.100.129 icmp_seq=9 ttl=250 time=3.003 ms
+84 bytes from 198.51.100.129 icmp_seq=10 ttl=250 time=4.917 ms
+84 bytes from 198.51.100.129 icmp_seq=11 ttl=250 time=1.658 ms
+84 bytes from 198.51.100.129 icmp_seq=12 ttl=250 time=9.209 ms
+84 bytes from 198.51.100.129 icmp_seq=13 ttl=250 time=1.292 ms
+84 bytes from 198.51.100.129 icmp_seq=14 ttl=250 time=1.348 ms
+84 bytes from 198.51.100.129 icmp_seq=15 ttl=250 time=1.177 ms
+84 bytes from 198.51.100.129 icmp_seq=16 ttl=250 time=1.496 ms
+84 bytes from 198.51.100.129 icmp_seq=17 ttl=250 time=1.337 ms
+84 bytes from 198.51.100.129 icmp_seq=18 ttl=250 time=1.367 ms
+84 bytes from 198.51.100.129 icmp_seq=19 ttl=250 time=1.145 ms
+84 bytes from 198.51.100.129 icmp_seq=20 ttl=250 time=1.323 ms
+84 bytes from 198.51.100.129 icmp_seq=21 ttl=250 time=1.265 ms
+84 bytes from 198.51.100.129 icmp_seq=22 ttl=250 time=1.202 ms
+84 bytes from 198.51.100.129 icmp_seq=23 ttl=250 time=1.147 ms
+84 bytes from 198.51.100.129 icmp_seq=24 ttl=250 time=1.145 ms
+84 bytes from 198.51.100.129 icmp_seq=25 ttl=250 time=1.258 ms
+84 bytes from 198.51.100.129 icmp_seq=26 ttl=250 time=1.107 ms
+84 bytes from 198.51.100.129 icmp_seq=27 ttl=250 time=1.535 ms
+84 bytes from 198.51.100.129 icmp_seq=28 ttl=250 time=1.215 ms
+84 bytes from 198.51.100.129 icmp_seq=29 ttl=250 time=1.290 ms
+84 bytes from 198.51.100.129 icmp_seq=30 ttl=250 time=1.361 ms
+PC-N1> ping 198.51.100.145 -c 30 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=249 time=2.021 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=249 time=2.185 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=249 time=2.134 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=249 time=1.868 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=249 time=1.696 ms
+84 bytes from 198.51.100.145 icmp_seq=6 ttl=249 time=1.623 ms
+84 bytes from 198.51.100.145 icmp_seq=7 ttl=249 time=1.893 ms
+84 bytes from 198.51.100.145 icmp_seq=8 ttl=249 time=2.441 ms
+84 bytes from 198.51.100.145 icmp_seq=9 ttl=249 time=1.838 ms
+84 bytes from 198.51.100.145 icmp_seq=10 ttl=249 time=1.702 ms
+84 bytes from 198.51.100.145 icmp_seq=11 ttl=249 time=1.515 ms
+84 bytes from 198.51.100.145 icmp_seq=12 ttl=249 time=1.698 ms
+84 bytes from 198.51.100.145 icmp_seq=13 ttl=249 time=1.995 ms
+84 bytes from 198.51.100.145 icmp_seq=14 ttl=249 time=1.447 ms
+84 bytes from 198.51.100.145 icmp_seq=15 ttl=249 time=2.099 ms
+84 bytes from 198.51.100.145 icmp_seq=16 ttl=249 time=1.767 ms
+84 bytes from 198.51.100.145 icmp_seq=17 ttl=249 time=1.816 ms
+84 bytes from 198.51.100.145 icmp_seq=18 ttl=249 time=5.062 ms
+84 bytes from 198.51.100.145 icmp_seq=19 ttl=249 time=1.846 ms
+84 bytes from 198.51.100.145 icmp_seq=20 ttl=249 time=1.821 ms
+84 bytes from 198.51.100.145 icmp_seq=21 ttl=249 time=1.851 ms
+84 bytes from 198.51.100.145 icmp_seq=22 ttl=249 time=1.765 ms
+84 bytes from 198.51.100.145 icmp_seq=23 ttl=249 time=1.961 ms
+84 bytes from 198.51.100.145 icmp_seq=24 ttl=249 time=1.806 ms
+84 bytes from 198.51.100.145 icmp_seq=25 ttl=249 time=1.966 ms
+84 bytes from 198.51.100.145 icmp_seq=26 ttl=249 time=1.472 ms
+84 bytes from 198.51.100.145 icmp_seq=27 ttl=249 time=1.834 ms
+84 bytes from 198.51.100.145 icmp_seq=28 ttl=249 time=1.773 ms
+84 bytes from 198.51.100.145 icmp_seq=29 ttl=249 time=1.841 ms
+84 bytes from 198.51.100.145 icmp_seq=30 ttl=249 time=2.513 ms
+
+==============================================================================
+[t621_s12_win_PC-S1_raw.log]
+узел PC-S1 · сценарий S12 · окно отказа · ping 10.4.10.1; ping 10.1.140.10 -c 30 -w 1000; ping 198.51.100.129 -c 30 -w 1000  +1
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 23:07:51 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 10.4.10.1
+84 bytes from 10.4.10.1 icmp_seq=1 ttl=255 time=0.194 ms
+84 bytes from 10.4.10.1 icmp_seq=2 ttl=255 time=0.159 ms
+84 bytes from 10.4.10.1 icmp_seq=3 ttl=255 time=0.146 ms
+84 bytes from 10.4.10.1 icmp_seq=4 ttl=255 time=0.187 ms
+84 bytes from 10.4.10.1 icmp_seq=5 ttl=255 time=0.220 ms
+PC-S1> ping 10.1.140.10 -c 30 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=0.887 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.034 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.215 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=0.970 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.269 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=253 time=1.334 ms
+84 bytes from 10.1.140.10 icmp_seq=7 ttl=253 time=1.104 ms
+84 bytes from 10.1.140.10 icmp_seq=8 ttl=253 time=1.163 ms
+84 bytes from 10.1.140.10 icmp_seq=9 ttl=253 time=1.182 ms
+84 bytes from 10.1.140.10 icmp_seq=10 ttl=253 time=1.072 ms
+84 bytes from 10.1.140.10 icmp_seq=11 ttl=253 time=0.849 ms
+84 bytes from 10.1.140.10 icmp_seq=12 ttl=253 time=0.949 ms
+84 bytes from 10.1.140.10 icmp_seq=13 ttl=253 time=1.164 ms
+84 bytes from 10.1.140.10 icmp_seq=14 ttl=253 time=1.019 ms
+84 bytes from 10.1.140.10 icmp_seq=15 ttl=253 time=1.374 ms
+84 bytes from 10.1.140.10 icmp_seq=16 ttl=253 time=0.965 ms
+84 bytes from 10.1.140.10 icmp_seq=17 ttl=253 time=1.079 ms
+84 bytes from 10.1.140.10 icmp_seq=18 ttl=253 time=0.837 ms
+84 bytes from 10.1.140.10 icmp_seq=19 ttl=253 time=1.089 ms
+84 bytes from 10.1.140.10 icmp_seq=20 ttl=253 time=0.822 ms
+84 bytes from 10.1.140.10 icmp_seq=21 ttl=253 time=1.034 ms
+84 bytes from 10.1.140.10 icmp_seq=22 ttl=253 time=1.104 ms
+84 bytes from 10.1.140.10 icmp_seq=23 ttl=253 time=1.107 ms
+84 bytes from 10.1.140.10 icmp_seq=24 ttl=253 time=1.107 ms
+84 bytes from 10.1.140.10 icmp_seq=25 ttl=253 time=1.212 ms
+84 bytes from 10.1.140.10 icmp_seq=26 ttl=253 time=0.952 ms
+84 bytes from 10.1.140.10 icmp_seq=27 ttl=253 time=1.310 ms
+84 bytes from 10.1.140.10 icmp_seq=28 ttl=253 time=1.143 ms
+84 bytes from 10.1.140.10 icmp_seq=29 ttl=253 time=0.903 ms
+84 bytes from 10.1.140.10 icmp_seq=30 ttl=253 time=0.973 ms
+PC-S1> ping 198.51.100.129 -c 30 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=250 time=1.473 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=250 time=1.323 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=250 time=1.267 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=250 time=1.253 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=250 time=1.463 ms
+84 bytes from 198.51.100.129 icmp_seq=6 ttl=250 time=1.297 ms
+84 bytes from 198.51.100.129 icmp_seq=7 ttl=250 time=1.227 ms
+84 bytes from 198.51.100.129 icmp_seq=8 ttl=250 time=1.789 ms
+84 bytes from 198.51.100.129 icmp_seq=9 ttl=250 time=1.296 ms
+84 bytes from 198.51.100.129 icmp_seq=10 ttl=250 time=1.021 ms
+84 bytes from 198.51.100.129 icmp_seq=11 ttl=250 time=1.320 ms
+84 bytes from 198.51.100.129 icmp_seq=12 ttl=250 time=1.130 ms
+84 bytes from 198.51.100.129 icmp_seq=13 ttl=250 time=1.771 ms
+84 bytes from 198.51.100.129 icmp_seq=14 ttl=250 time=1.454 ms
+84 bytes from 198.51.100.129 icmp_seq=15 ttl=250 time=1.654 ms
+84 bytes from 198.51.100.129 icmp_seq=16 ttl=250 time=1.544 ms
+84 bytes from 198.51.100.129 icmp_seq=17 ttl=250 time=1.277 ms
+84 bytes from 198.51.100.129 icmp_seq=18 ttl=250 time=1.273 ms
+84 bytes from 198.51.100.129 icmp_seq=19 ttl=250 time=1.400 ms
+84 bytes from 198.51.100.129 icmp_seq=20 ttl=250 time=1.353 ms
+84 bytes from 198.51.100.129 icmp_seq=21 ttl=250 time=1.331 ms
+84 bytes from 198.51.100.129 icmp_seq=22 ttl=250 time=1.272 ms
+84 bytes from 198.51.100.129 icmp_seq=23 ttl=250 time=1.708 ms
+84 bytes from 198.51.100.129 icmp_seq=24 ttl=250 time=1.310 ms
+84 bytes from 198.51.100.129 icmp_seq=25 ttl=250 time=5.251 ms
+84 bytes from 198.51.100.129 icmp_seq=26 ttl=250 time=1.178 ms
+84 bytes from 198.51.100.129 icmp_seq=27 ttl=250 time=1.512 ms
+84 bytes from 198.51.100.129 icmp_seq=28 ttl=250 time=1.371 ms
+84 bytes from 198.51.100.129 icmp_seq=29 ttl=250 time=1.470 ms
+84 bytes from 198.51.100.129 icmp_seq=30 ttl=250 time=1.441 ms
+PC-S1> ping 198.51.100.145 -c 30 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=0.812 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=0.782 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=0.876 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.001 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=0.879 ms
+84 bytes from 198.51.100.145 icmp_seq=6 ttl=251 time=0.889 ms
+84 bytes from 198.51.100.145 icmp_seq=7 ttl=251 time=0.855 ms
+84 bytes from 198.51.100.145 icmp_seq=8 ttl=251 time=0.809 ms
+84 bytes from 198.51.100.145 icmp_seq=9 ttl=251 time=0.923 ms
+84 bytes from 198.51.100.145 icmp_seq=10 ttl=251 time=0.762 ms
+84 bytes from 198.51.100.145 icmp_seq=11 ttl=251 time=1.094 ms
+84 bytes from 198.51.100.145 icmp_seq=12 ttl=251 time=0.772 ms
+84 bytes from 198.51.100.145 icmp_seq=13 ttl=251 time=0.838 ms
+84 bytes from 198.51.100.145 icmp_seq=14 ttl=251 time=0.784 ms
+84 bytes from 198.51.100.145 icmp_seq=15 ttl=251 time=0.866 ms
+84 bytes from 198.51.100.145 icmp_seq=16 ttl=251 time=0.831 ms
+84 bytes from 198.51.100.145 icmp_seq=17 ttl=251 time=0.849 ms
+84 bytes from 198.51.100.145 icmp_seq=18 ttl=251 time=0.837 ms
+84 bytes from 198.51.100.145 icmp_seq=19 ttl=251 time=1.079 ms
+84 bytes from 198.51.100.145 icmp_seq=20 ttl=251 time=0.922 ms
+84 bytes from 198.51.100.145 icmp_seq=21 ttl=251 time=0.966 ms
+84 bytes from 198.51.100.145 icmp_seq=22 ttl=251 time=1.024 ms
+84 bytes from 198.51.100.145 icmp_seq=23 ttl=251 time=0.786 ms
+84 bytes from 198.51.100.145 icmp_seq=24 ttl=251 time=0.857 ms
+84 bytes from 198.51.100.145 icmp_seq=25 ttl=251 time=0.921 ms
+84 bytes from 198.51.100.145 icmp_seq=26 ttl=251 time=0.877 ms
+84 bytes from 198.51.100.145 icmp_seq=27 ttl=251 time=0.939 ms
+84 bytes from 198.51.100.145 icmp_seq=28 ttl=251 time=0.855 ms
+84 bytes from 198.51.100.145 icmp_seq=29 ttl=251 time=1.032 ms
+84 bytes from 198.51.100.145 icmp_seq=30 ttl=251 time=1.052 ms
+
+==============================================================================
+[t622_s12_after_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S12 · после возврата · show ip route 0.0.0.0; show ip bgp summary | begin Neighbor; show dmvpn | include Legend:|UP|DOWN|NHRP  +3
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 23:11:14 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+20:11:16.250 UTC Tue Dec 15 2026
+EDGE-N1# show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "bgp 65000", distance 20, metric 0, candidate default path
+  Tag 64601, type external
+  Last update from 198.51.100.18 00:00:21 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.18, from 198.51.100.18, 00:00:21 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 64601
+      MPLS label: none
+EDGE-N1# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.18   4        64601      23      13      241    0    0 00:00:21        7
+198.51.100.30   4        64603    3320    3284      248    0    0 02:47:51        0
+EDGE-N1# show dmvpn | include Legend:|UP|DOWN|NHRP
+Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete
+	# Ent --> Number of NHRP entries with same NBMA peer
+Interface: Tunnel0, IPv4 NHRP Details 
+Type:Spoke, NHRP Peers:2, 
+     1 198.51.100.9       10.255.254.1    UP 00:10:09     S
+     1 198.51.100.13      10.255.254.2    UP 23:24:57     S
+EDGE-N1# show ip ospf neighbor | include FULL|DOWN
+198.51.100.9      0   FULL/  -        00:00:11    10.255.254.1    Tunnel0
+198.51.100.13     0   FULL/  -        00:00:11    10.255.254.2    Tunnel0
+EDGE-N1# show ip nat translations | include 198.51.100.1
+icmp 198.51.100.163:43166 10.2.10.12:43166 198.51.100.145:43166 198.51.100.145:43166
+icmp 198.51.100.163:43422 10.2.10.12:43422 198.51.100.145:43422 198.51.100.145:43422
+icmp 198.51.100.163:43678 10.2.10.12:43678 198.51.100.145:43678 198.51.100.145:43678
+icmp 198.51.100.163:43934 10.2.10.12:43934 198.51.100.145:43934 198.51.100.145:43934
+icmp 198.51.100.163:44190 10.2.10.12:44190 198.51.100.145:44190 198.51.100.145:44190
+icmp 198.51.100.163:44446 10.2.10.12:44446 198.51.100.145:44446 198.51.100.145:44446
+icmp 198.51.100.163:44702 10.2.10.12:44702 198.51.100.145:44702 198.51.100.145:44702
+icmp 198.51.100.163:44958 10.2.10.12:44958 198.51.100.145:44958 198.51.100.145:44958
+icmp 198.51.100.163:45214 10.2.10.12:45214 198.51.100.145:45214 198.51.100.145:45214
+icmp 198.51.100.163:45470 10.2.10.12:45470 198.51.100.145:45470 198.51.100.145:45470
+icmp 198.51.100.163:45726 10.2.10.12:45726 198.51.100.145:45726 198.51.100.145:45726
+icmp 198.51.100.163:45982 10.2.10.12:45982 198.51.100.145:45982 198.51.100.145:45982
+icmp 198.51.100.163:46238 10.2.10.12:46238 198.51.100.145:46238 198.51.100.145:46238
+icmp 198.51.100.163:46494 10.2.10.12:46494 198.51.100.145:46494 198.51.100.145:46494
+icmp 198.51.100.163:46750 10.2.10.12:46750 198.51.100.145:46750 198.51.100.145:46750
+icmp 198.51.100.163:47006 10.2.10.12:47006 198.51.100.145:47006 198.51.100.145:47006
+icmp 198.51.100.163:47262 10.2.10.12:47262 198.51.100.145:47262 198.51.100.145:47262
+icmp 198.51.100.163:47518 10.2.10.12:47518 198.51.100.145:47518 198.51.100.145:47518
+icmp 198.51.100.163:47774 10.2.10.12:47774 198.51.100.145:47774 198.51.100.145:47774
+icmp 198.51.100.163:48030 10.2.10.12:48030 198.51.100.145:48030 198.51.100.145:48030
+icmp 198.51.100.163:48286 10.2.10.12:48286 198.51.100.145:48286 198.51.100.145:48286
+tcp 198.51.100.161:25  10.2.20.10:25      ---                ---
+EDGE-N1# show ip nat translations | include Total
+
+==============================================================================
+[t622_s12_after_PC-E1_raw.log]
+узел PC-E1 · сценарий S12 · после возврата · ping 10.3.10.1; ping 10.5.230.10 -c 6 -w 1000; ping 198.51.100.129 -c 6 -w 1000  +1
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-15 23:11:15 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 10.3.10.1
+84 bytes from 10.3.10.1 icmp_seq=1 ttl=255 time=0.232 ms
+84 bytes from 10.3.10.1 icmp_seq=2 ttl=255 time=0.274 ms
+84 bytes from 10.3.10.1 icmp_seq=3 ttl=255 time=0.233 ms
+84 bytes from 10.3.10.1 icmp_seq=4 ttl=255 time=0.234 ms
+84 bytes from 10.3.10.1 icmp_seq=5 ttl=255 time=0.271 ms
+PC-E1> ping 10.5.230.10 -c 6 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.011 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=1.274 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.020 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=0.987 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.277 ms
+84 bytes from 10.5.230.10 icmp_seq=6 ttl=252 time=1.156 ms
+PC-E1> ping 198.51.100.129 -c 6 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=1.232 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=0.760 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.689 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.691 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.819 ms
+84 bytes from 198.51.100.129 icmp_seq=6 ttl=252 time=0.900 ms
+PC-E1> ping 198.51.100.145 -c 6 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.337 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.134 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.343 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=0.960 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.331 ms
+84 bytes from 198.51.100.145 icmp_seq=6 ttl=251 time=1.082 ms
+
+==============================================================================
+[t622_s12_after_PC-N1_raw.log]
+узел PC-N1 · сценарий S12 · после возврата · ping 10.2.10.1; ping 10.1.140.10 -c 6 -w 1000; ping 10.5.230.10 -c 6 -w 1000  +2
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 23:11:15 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.369 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.448 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.469 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.369 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.492 ms
+PC-N1> ping 10.1.140.10 -c 6 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=0.912 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.003 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=0.886 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=0.808 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=0.860 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=253 time=0.873 ms
+PC-N1> ping 10.5.230.10 -c 6 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.519 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=1.492 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.274 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.421 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.367 ms
+84 bytes from 10.5.230.10 icmp_seq=6 ttl=252 time=1.709 ms
+PC-N1> ping 198.51.100.129 -c 6 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=0.829 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=0.833 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.779 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.839 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.874 ms
+84 bytes from 198.51.100.129 icmp_seq=6 ttl=252 time=0.809 ms
+PC-N1> ping 198.51.100.145 -c 6 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.358 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.688 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.547 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.522 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=5.178 ms
+84 bytes from 198.51.100.145 icmp_seq=6 ttl=251 time=1.265 ms
+
+==============================================================================
+[t622_s12_after_PC-S1_raw.log]
+узел PC-S1 · сценарий S12 · после возврата · ping 10.4.10.1; ping 10.1.140.10 -c 6 -w 1000; ping 198.51.100.129 -c 6 -w 1000  +1
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 23:11:15 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 10.4.10.1
+84 bytes from 10.4.10.1 icmp_seq=1 ttl=255 time=0.181 ms
+84 bytes from 10.4.10.1 icmp_seq=2 ttl=255 time=0.188 ms
+84 bytes from 10.4.10.1 icmp_seq=3 ttl=255 time=0.205 ms
+84 bytes from 10.4.10.1 icmp_seq=4 ttl=255 time=0.176 ms
+84 bytes from 10.4.10.1 icmp_seq=5 ttl=255 time=0.217 ms
+PC-S1> ping 10.1.140.10 -c 6 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=0.967 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.170 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.142 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=1.076 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.151 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=253 time=1.199 ms
+PC-S1> ping 198.51.100.129 -c 6 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=250 time=1.156 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=250 time=1.014 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=250 time=1.170 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=250 time=1.247 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=250 time=1.337 ms
+84 bytes from 198.51.100.129 icmp_seq=6 ttl=250 time=1.496 ms
+PC-S1> ping 198.51.100.145 -c 6 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=0.908 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=0.905 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=0.673 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=0.787 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.048 ms
+84 bytes from 198.51.100.145 icmp_seq=6 ttl=251 time=0.763 ms

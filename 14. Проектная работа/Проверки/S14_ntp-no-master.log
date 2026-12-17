@@ -1,0 +1,186 @@
+# S14_ntp-no-master.log
+
+S14: снят ntp master 3 на CORE-HQ1 - филиалы переходят на второй источник и возвращаются.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t335_ntpfail_pre_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий S14 · до отказа · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-14 23:51:17 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show clock
+20:51:17.500 UTC Mon Dec 14 2026
+EDGE-E1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 4, reference is 10.255.255.3   
+reference time is EECAD528.7A9FBFC8 (20:50:48.479 UTC Mon Dec 14 2026)
+EDGE-E1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.255.255.3    127.127.1.1      3     29     64   177  1.000  -1.500  2.028
++~10.255.255.4    127.127.1.1      4     15     64   377  1.000   0.500  2.028
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_pre_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий S14 · до отказа · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-14 23:51:17 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show clock
+20:51:16.895 UTC Mon Dec 14 2026
+EDGE-HQ1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 4, reference is 10.255.255.3   
+reference time is EECAD44D.43126F50 (20:47:09.262 UTC Mon Dec 14 2026)
+EDGE-HQ1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.255.255.3    127.127.1.1      3     49     64   377  0.000  -1.000  2.032
++~10.255.255.4    127.127.1.1      4     41     64   177  0.000   0.000  2.048
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_pre_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S14 · до отказа · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-14 23:51:17 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+20:51:17.204 UTC Mon Dec 14 2026
+EDGE-N1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 4, reference is 10.255.255.3   
+reference time is EECAD534.DF3B66C0 (20:51:00.872 UTC Mon Dec 14 2026)
+EDGE-N1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.255.255.3    127.127.1.1      3     16     64   377  1.000  -0.500  2.026
++~10.255.255.4    127.127.1.1      4     16     64   377  1.000   0.500  2.083
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_off_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S14 · в момент отказа · no ntp master 3; show running-config | include ntp master
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-14 23:51:18 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE-HQ1# no ntp master 3
+
+CORE-HQ1# end
+
+CORE-HQ1# show running-config | include ntp master
+
+CORE-HQ1# show clock
+.20:51:18.676 UTC Mon Dec 14 2026
+
+==============================================================================
+[t335_ntpfail_on_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S14 · в момент отказа · ntp master 3
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-15 00:01:20 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE-HQ1# ntp master 3
+
+CORE-HQ1# end
+
+CORE-HQ1# show clock
+21:01:22.101 UTC Mon Dec 14 2026
+
+==============================================================================
+[t335_ntpfail_w1_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий S14 · серия в окне · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-14 23:56:17 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show clock
+20:56:19.416 UTC Mon Dec 14 2026
+EDGE-E1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 5, reference is 10.255.255.4   
+reference time is EECAD642.79999AE8 (20:55:30.475 UTC Mon Dec 14 2026)
+EDGE-E1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.255.255.3    .INIT.          16    331     64     0  0.000   0.000 16000.
+*~10.255.255.4    127.127.1.1      4     43     64   377  1.000  -0.500  2.222
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_w1_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий S14 · серия в окне · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-14 23:56:17 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show clock
+20:56:18.836 UTC Mon Dec 14 2026
+EDGE-HQ1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 5, reference is 10.255.255.4   
+reference time is EECAD627.43126F50 (20:55:03.262 UTC Mon Dec 14 2026)
+EDGE-HQ1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.255.255.3    .INIT.          16    351     64     0  0.000   0.000 15937.
+*~10.255.255.4    127.127.1.1      4      6     64   377  0.000   0.000  2.060
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_w1_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S14 · серия в окне · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-14 23:56:17 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+.20:56:19.122 UTC Mon Dec 14 2026
+EDGE-N1# show ntp status | include Clock|reference
+Clock is unsynchronized, stratum 16, no reference clock
+reference time is EECAD534.DF3B66C0 (20:51:00.872 UTC Mon Dec 14 2026)
+EDGE-N1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.255.255.3    .INIT.          16    318     64     0  0.000   0.000 16000.
++~10.255.255.4    127.127.1.1      4     49     64   377  1.000   0.500  2.454
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_w2_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий S14 · серия в окне · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 00:01:19 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show clock
+21:01:21.053 UTC Mon Dec 14 2026
+EDGE-E1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 5, reference is 10.255.255.4   
+reference time is EECAD799.7A9FBFC8 (21:01:13.479 UTC Mon Dec 14 2026)
+EDGE-E1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.255.255.3    .INIT.          16    632     64     0  0.000   0.000 15937.
+*~10.255.255.4    127.127.1.1      4      7     64   377  1.000  -0.500  2.185
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_w2_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S14 · серия в окне · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 00:01:19 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+21:01:20.762 UTC Mon Dec 14 2026
+EDGE-N1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 5, reference is 10.255.255.4   
+reference time is EECAD750.DE76CB18 (21:00:00.869 UTC Mon Dec 14 2026)
+EDGE-N1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.255.255.3    .INIT.          16    620     64     0  0.000   0.000 15937.
+*~10.255.255.4    127.127.1.1      4     12     64   377  1.000   0.500  2.437
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t335_ntpfail_rev_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S14 · проверка возврата · show ntp status | include Clock|reference; show ntp associations
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 00:03:51 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+21:03:52.585 UTC Mon Dec 14 2026
+EDGE-N1# show ntp status | include Clock|reference
+Clock is synchronized, stratum 4, reference is 10.255.255.3   
+reference time is EECAD7F7.DF3B66C0 (21:02:47.872 UTC Mon Dec 14 2026)
+EDGE-N1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.255.255.3    127.127.1.1      3      1     64     7  1.000  -0.500  2.451
++~10.255.255.4    127.127.1.1      4     28     64   377  1.000   0.500  2.201
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured

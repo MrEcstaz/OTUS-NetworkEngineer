@@ -1,0 +1,1134 @@
+# S01-S07_early-failures.log
+
+S1-S7: базовые отказы стадии 9 - коммутация, HSRP, первый DMVPN. Серия по 5 пакетов.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t100_base_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S1-S7 · до отказа · show standby brief; show ip bgp summary
+исходный заголовок снимка: === 2026-12-07 02:38:15 CORE-HQ1 base ===
+------------------------------------------------------------------------------
+Meridian lab. Authorized access only.
+CORE-HQ1>
+CORE-HQ1>
+Dec  6 23:38:17.099: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: ] [Source: UNKNOWN] [localport: 0] at 23:38:17 UTC Sun Dec 6 2026
+CORE-HQ1>terminal length 0
+CORE-HQ1>show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   110 P Active  local           10.1.10.3       10.1.10.1
+Et0/2.10    110  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:6E
+Et0/2.20    20   100   Standby 10.1.20.3       local           10.1.20.1
+Et0/2.20    120  100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:78
+Et0/2.99    99   110 P Active  local           10.1.99.3       10.1.99.1
+Et0/2.99    199  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:C7
+CORE-HQ1>show ip bgp summary
+BGP router identifier 10.255.255.3, local AS number 65000
+BGP table version is 100, main routing table version 100
+8 network entries using 1152 bytes of memory
+16 path entries using 1280 bytes of memory
+7/6 BGP path/bestpath attribute entries using 1064 bytes of memory
+2 BGP rrinfo entries using 48 bytes of memory
+5 BGP AS-PATH entries using 152 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 3696 total bytes of memory
+BGP activity 15/2 prefixes, 38/12 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000    1750    1742      100    0    0 01:28:55        8
+10.255.255.2    4        65000   10626   10281      100    0    0 08:46:15        8
+CORE-HQ1>
+[END]
+
+==============================================================================
+[t100_base_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S1-S7 · до отказа · show ip bgp summary; show dmvpn | begin Registered
+исходный заголовок снимка: === 2026-12-07 02:39:07 EDGE-N1 base ===
+------------------------------------------------------------------------------
+Meridian lab. Authorized access only.
+EDGE-N1>
+EDGE-N1>
+Dec  6 23:39:09.262: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: ] [Source: UNKNOWN] [localport: 0] at 23:39:09 UTC Sun Dec 6 2026
+EDGE-N1>terminal length 0
+EDGE-N1>show ip bgp summary
+BGP router identifier 10.255.255.11, local AS number 65000
+BGP table version is 54, main routing table version 54
+8 network entries using 1152 bytes of memory
+8 path entries using 640 bytes of memory
+12/7 BGP path/bestpath attribute entries using 1824 bytes of memory
+5 BGP AS-PATH entries using 152 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 3768 total bytes of memory
+BGP activity 40/27 prefixes, 50/37 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.18   4        64601    1761    1754       54    0    0 01:29:33        6
+EDGE-N1>show dmvpn | begin Registered
+[END]
+
+              ^
+% Invalid input detected at '^' marker.
+
+EDGE-N1>
+EDGE-N1>
+
+==============================================================================
+[t105_s1_hq1_shut_raw.log]
+узел EDGE-HQ1 · сценарий S1 · в момент отказа · interface Ethernet0/1; shutdown
+исходный заголовок снимка: === 2026-12-07 02:44:24 S1 HQ1 shut Et0/1 ===
+------------------------------------------------------------------------------
+
+EDGE-HQ1#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-HQ1(config)#interface Ethernet0/1
+EDGE-HQ1(config-if)#shutdown
+EDGE-HQ1(config-if)#
+Dec  6 23:44:39.034: %BGP-5-NBR_RESET: Neighbor FD00:255:0:11::2 reset (Interface flap)
+Dec  6 23:44:39.038: %BGP-5-ADJCHANGE: neighbor FD00:255:0:11::2 Down Interface flap
+Dec  6 23:44:39.038: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:0:11::2 IPv6 Unicast topology base removed from session  Interface flap
+Dec  6 23:44:39.038: %BGP-5-NBR_RESET: Neighbor 198.51.100.2 reset (Interface flap)
+Dec  6 23:44:39.040: %BGP-5-ADJCHANGE: neighbor 198.51.100.2 Down Interface flap
+Dec  6 23:44:39.040: %BGP_SESSION-5-ADJCHANGE: neighbor 198.51.100.2 IPv4 Unicast topology base removed from session  Interface flap
+EDGE-HQ1(config-if)#
+Dec  6 23:44:41.038: %LINK-5-CHANGED: Interface Ethernet0/1, changed state to administratively down
+Dec  6 23:44:42.042: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to down
+EDGE-HQ1(config-if)#end
+EDGE-HQ1#
+
+==============================================================================
+[t105_s1_pcHQ1_during_raw.log]
+узел VPCS · сценарий S1 · в момент отказа · === 2026-12-07 02:48:11 S1 during-fault PC-HQ1: GN-2 transit via VT + inter-site N1 ===; ping 198.51.100.54; ping 10.2.10.11  +1
+исходный заголовок снимка: === 2026-12-07 02:46:56 S1 PC-HQ1 during: GN transit + N1 ===
+------------------------------------------------------------------------------
+*198.51.100.54 icmp_seq=47 ttl=251 time=1.304 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=48 ttl=251 time=1.410 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=49 ttl=251 time=1.341 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=50 ttl=251 time=1.248 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=51 ttl=251 time=1.205 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=52 ttl=251 time=1.295 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=53 ttl=251 time=1.201 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=54 ttl=251 time=1.248 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=55 ttl=251 time=1.223 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=56 ttl=251 time=1.307 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=57 ttl=251 time=1.470 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=58 ttl=251 time=1.424 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=59 ttl=251 time=1.185 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=60 ttl=251 time=1.362 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=61 ttl=251 time=1.319 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=62 ttl=251 time=1.393 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=63 ttl=251 time=1.328 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=64 ttl=251 time=1.252 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=65 ttl=251 time=1.420 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=66 ttl=251 time=1.414 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=67 ttl=251 time=1.198 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=68 ttl=251 time=1.177 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=69 ttl=251 time=1.347 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=70 ttl=251 time=1.568 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=71 ttl=251 time=1.135 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=72 ttl=251 time=1.509 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=73 ttl=251 time=1.223 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=74 ttl=251 time=1.366 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=75 ttl=251 time=1.287 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=76 ttl=251 time=1.716 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=77 ttl=251 time=1.455 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=78 ttl=251 time=1.341 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=79 ttl=251 time=1.562 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=80 ttl=251 time=1.339 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=81 ttl=251 time=1.481 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=82 ttl=251 time=1.206 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=83 ttl=251 time=1.220 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=84 ttl=251 time=1.217 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=85 ttl=251 time=1.122 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=86 ttl=251 time=1.164 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=87 ttl=251 time=1.097 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=88 ttl=251 time=1.253 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=89 ttl=251 time=1.255 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=90 ttl=251 time=1.297 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=91 ttl=251 time=1.105 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=92 ttl=251 time=1.108 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=93 ttl=251 time=1.441 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=94 ttl=251 time=1.287 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=95 ttl=251 time=1.145 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=96 ttl=251 time=1.147 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=97 ttl=251 time=1.248 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=98 ttl=251 time=1.328 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=99 ttl=251 time=1.099 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=100 ttl=251 time=1.206 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=101 ttl=251 time=1.219 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=102 ttl=251 time=1.188 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=103 ttl=251 time=1.415 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=104 ttl=251 time=1.543 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=105 ttl=251 time=1.258 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=106 ttl=251 time=1.204 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=107 ttl=251 time=1.152 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=108 ttl=251 time=1.375 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=109 ttl=251 time=1.449 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=110 ttl=251 time=1.306 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=111 ttl=251 time=1.250 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=112 ttl=251 time=1.495 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=113 ttl=251 time=1.544 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=114 ttl=251 time=1.277 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=115 ttl=251 time=1.323 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=116 ttl=251 time=1.440 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=117 ttl=251 time=1.295 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=118 ttl=251 time=1.284 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=119 ttl=251 time=1.238 ms (ICMP type:3, code:1, Destination host unreachable)
+198.51.100.65 icmp_seq=120 timeout
+198.51.100.65 icmp_seq=121 timeout
+198.51.100.65 icmp_seq=122 timeout
+*198.51.100.54 icmp_seq=123 ttl=251 time=1.210 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=124 ttl=251 time=1.547 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=125 ttl=251 time=1.315 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=126 ttl=251 time=1.372 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=127 ttl=251 time=1.418 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=128 ttl=251 time=1.067 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=129 ttl=251 time=1.455 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=130 ttl=251 time=1.338 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=131 ttl=251 time=1.281 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=132 ttl=251 time=1.180 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=133 ttl=251 time=1.339 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=134 ttl=251 time=1.262 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=135 ttl=251 time=1.232 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=136 ttl=251 time=1.089 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=137 ttl=251 time=1.241 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=138 ttl=251 time=1.281 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=139 ttl=251 time=1.166 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=140 ttl=251 time=1.330 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=141 ttl=251 time=1.384 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=142 ttl=251 time=1.269 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=143 ttl=251 time=1.593 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=144 ttl=251 time=1.414 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=145 ttl=251 time=1.193 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=146 ttl=251 time=1.588 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=147 ttl=251 time=1.331 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=148 ttl=251 time=1.176 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=149 ttl=251 time=1.261 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=150 ttl=251 time=1.212 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=151 ttl=251 time=1.320 ms (ICMP type:3, code:1, Destination host unreachable)
+
+^@*198.51.100.54 icmp_seq=152 ttl=251 time=1.262 ms (ICMP type:3, code:1, Destination host unreachable)
+
+*198.51.100.54 icmp_seq=153 ttl=251 time=1.318 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=154 ttl=251 time=1.303 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=155 ttl=251 time=1.415 ms (ICMP type:3, code:1, Destination host unreachable)
+ping 198.51.100.54
+*198.51.100.54 icmp_seq=156 ttl=251 time=1.492 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=157 ttl=251 time=1.413 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=158 ttl=251 time=1.412 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=159 ttl=251 time=1.159 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=160 ttl=251 time=1.408 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=161 ttl=251 time=1.458 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=162 ttl=251 time=1.327 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=163 ttl=251 time=1.293 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=164 ttl=251 time=1.359 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=165 ttl=251 time=1.369 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=166 ttl=251 time=1.628 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=167 ttl=251 time=1.253 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=168 ttl=251 time=1.522 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=169 ttl=251 time=1.532 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=170 ttl=251 time=1.192 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=171 ttl=251 time=1.262 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=172 ttl=251 time=1.531 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=173 ttl=251 time=1.443 ms (ICMP type:3, code:1, Destination host unreachable)
+ping 10.2.10.11
+*198.51.100.54 icmp_seq=174 ttl=251 time=1.298 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=175 ttl=251 time=1.187 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=176 ttl=251 time=1.379 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=177 ttl=251 time=1.656 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=178 ttl=251 time=1.413 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=179 ttl=251 time=1.302 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=180 ttl=251 time=1.273 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=181 ttl=251 time=1.504 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=182 ttl=251 time=1.267 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=183 ttl=251 time=1.281 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=184 ttl=251 time=1.463 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=185 ttl=251 time=1.300 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=186 ttl=251 time=1.963 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=187 ttl=251 time=1.306 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=188 ttl=251 time=1.332 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=189 ttl=251 time=1.514 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=190 ttl=251 time=1.370 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=191 ttl=251 time=1.255 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=192 ttl=251 time=1.600 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=193 ttl=251 time=1.376 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=194 ttl=251 time=1.431 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=195 ttl=251 time=1.242 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=196 ttl=251 time=1.337 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=197 ttl=251 time=1.348 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=198 ttl=251 time=1.418 ms (ICMP type:3, code:1, Destination host unreachable)
+
+[END]
+=== 2026-12-07 02:48:00 S1 PC interrupt ===
+*198.51.100.54 icmp_seq=199 ttl=251 time=1.257 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=200 ttl=251 time=1.545 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=201 ttl=251 time=1.277 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=202 ttl=251 time=1.595 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=203 ttl=251 time=1.117 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=204 ttl=251 time=1.238 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=205 ttl=251 time=1.405 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=206 ttl=251 time=1.164 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=207 ttl=251 time=1.207 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=208 ttl=251 time=1.599 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=209 ttl=251 time=1.425 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=210 ttl=251 time=1.285 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=211 ttl=251 time=1.502 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=212 ttl=251 time=1.118 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=213 ttl=251 time=1.228 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=214 ttl=251 time=2.761 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.54 icmp_seq=215 ttl=251 time=1.196 ms (ICMP type:3, code:1, Destination host unreachable)
+
+^@^C
+
+VPCS> 
+
+VPCS> 
+
+VPCS> === 2026-12-07 02:48:11 S1 during-fault PC-HQ1: GN-2 transit via VT + inter-site N1 ===
+
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 198.51.100.54
+
+84 bytes from 198.51.100.54 icmp_seq=1 ttl=251 time=0.893 ms
+84 bytes from 198.51.100.54 icmp_seq=2 ttl=251 time=1.061 ms
+84 bytes from 198.51.100.54 icmp_seq=3 ttl=251 time=1.481 ms
+84 bytes from 198.51.100.54 icmp_seq=4 ttl=251 time=1.162 ms
+84 bytes from 198.51.100.54 icmp_seq=5 ttl=251 time=1.122 ms
+
+
+VPCS> ping 10.2.10.11
+
+84 bytes from 10.2.10.11 icmp_seq=1 ttl=55 time=2.871 ms
+84 bytes from 10.2.10.11 icmp_seq=2 ttl=55 time=1.848 ms
+84 bytes from 10.2.10.11 icmp_seq=3 ttl=55 time=1.787 ms
+84 bytes from 10.2.10.11 icmp_seq=4 ttl=55 time=1.709 ms
+84 bytes from 10.2.10.11 icmp_seq=5 ttl=55 time=1.778 ms
+
+
+VPCS> 
+[END]
+=== 2026-12-07 02:50:18 S1 control PC-HQ1 internet ===
+failed
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 198.51.100.65
+
+84 bytes from 198.51.100.65 icmp_seq=1 ttl=253 time=0.785 ms
+84 bytes from 198.51.100.65 icmp_seq=2 ttl=253 time=0.653 ms
+84 bytes from 198.51.100.65 icmp_seq=3 ttl=253 time=0.963 ms
+84 bytes from 198.51.100.65 icmp_seq=4 ttl=253 time=0.874 ms
+84 bytes from 198.51.100.65 icmp_seq=5 ttl=253 time=0.504 ms
+
+
+VPCS> 
+
+VPCS> 
+
+==============================================================================
+[t110_s2_hq1_shut_raw.log]
+узел EDGE-HQ1 · сценарий S2 · в момент отказа · interface Loopback0; shutdown
+исходный заголовок снимка: === 2026-12-07 02:50:57 S2 HQ1 shut Loopback0 ===
+------------------------------------------------------------------------------
+
+EDGE-HQ1#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-HQ1(config)#interface Loopback0
+EDGE-HQ1(config-if)#shutdown
+EDGE-HQ1(config-if)#
+Dec  6 23:51:13.870: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
+Dec  6 23:51:14.875: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
+EDGE-HQ1(config-if)#
+Dec  6 23:51:19.438: %BGP-3-NOTIFICATION: sent to neighbor FD00:255:255::3 4/0 (hold time expired) 0 bytes 
+EDGE-HQ1(config-if)#
+Dec  6 23:51:19.438: %BGP-5-NBR_RESET: Neighbor FD00:255:255::3 reset (BGP Notification sent)
+Dec  6 23:51:19.438: %BGP-5-ADJCHANGE: neighbor FD00:255:255::3 Down BGP Notification sent
+Dec  6 23:51:19.438: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:255::3 IPv6 Unicast topology base removed from session  BGP Notification sent
+Dec  6 23:51:20.467: %BGP-3-NOTIFICATION: sent to neighbor 10.255.255.2 4/0 (hold time expired) 0 bytes 
+Dec  6 23:51:20.467: %BGP-3-NOTIFICATION: sent to neighbor 10.255.255.4 4/0 (hold time expired) 0 bytes 
+Dec  6 23:51:20.467: %BGP-3-NOTIFICATION: sent to neighbor FD00:255:255::4 4/0 (hold time expired) 0 bytes 
+Dec  6 23:51:20.467: %BGP-5-NBR_RESET: Neighbor 10.255.255.2 reset (BGP Notification sent)
+Dec  6 23:51:20.467: %BGP-5-NBR_RESET: Neighbor 10.255.255.4 reset (BGP Notification sent)
+Dec  6 23:51:20.467: %BGP-5-NBR_RESET: Neighbor FD00:255:255::4 reset (BGP Notification sent)
+Dec  6 23:51:20.467: %BGP-5-ADJCHANGE: neighbor 10.255.255.2 Down BGP Notification sent
+Dec  6 23:51:20.467: %BGP_SESSION-5-ADJCHANGE: neighbor 10.255.255.2 IPv4 Unicast topology base removed from session  BGP Notification sent
+Dec  6 23:51:20.467: %BGP-5-ADJCHANGE: neighbor 10.255.255.4 Down BGP Notification sent
+EDGE-HQ1(config-if)#
+Dec  6 23:51:20.467: %BGP_SESSION-5-ADJCHANGE: neighbor 10.255.255.4 IPv4 Unicast topology base removed from session  BGP Notification sent
+Dec  6 23:51:20.467: %BGP-5-ADJCHANGE: neighbor FD00:255:255::4 Down BGP Notification sent
+Dec  6 23:51:20.467: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:255::4 IPv6 Unicast topology base removed from session  BGP Notification sent
+Dec  6 23:51:21.495: %BGP-3-NOTIFICATION: sent to neighbor 10.255.255.3 4/0 (hold time expired) 0 bytes 
+Dec  6 23:51:21.495: %BGP-3-NOTIFICATION: sent to neighbor FD00:255:255::2 4/0 (hold time expired) 0 bytes 
+Dec  6 23:51:21.495: %BGP-5-NBR_RESET: Neighbor 10.255.255.3 reset (BGP Notification sent)
+Dec  6 23:51:21.495: %BGP-5-NBR_RESET: Neighbor FD00:255:255::2 reset (BGP Notification sent)
+Dec  6 23:51:21.495: %BGP-5-ADJCHANGE: neighbor 10.255.255.3 Down BGP Notification sent
+Dec  6 23:51:21.495: %BGP_SESSION-5-ADJCHANGE: neighbor 10.255.255.3 IPv4 Unicast topology base removed from session  BGP Notification sent
+Dec  6 23:51:21.496: %BGP-5-ADJCHANGE: neighbor FD00:255:255::2 Down BGP Notification sent
+Dec  6 23:51:21.496: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:255::2 IPv6 Unicast topology base removed from session  BGP Notification sent
+EDGE-HQ1(config-if)#end
+EDGE-HQ1#
+[END]
+
+==============================================================================
+[t110_s2_pcN1_during_raw.log]
+узел VPCS · сценарий S2 · в момент отказа · ping 10.1.10.11 30; pipe2 failed; ping 10.1.10.11
+исходный заголовок снимка: pe2 failed
+------------------------------------------------------------------------------
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 10.1.10.11 30
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=1.307 ms
+=== S2 control PC-N1 -> HQ1 ===
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.368 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.548 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=1.329 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.546 ms
+
+
+VPCS> pipe2 failed
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 10.1.10.11
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=2.499 ms
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.440 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.506 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=1.406 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.261 ms
+
+
+VPCS> 
+
+VPCS> 
+
+==============================================================================
+[t115_s3_core1_shut_raw.log]
+узел CORE-HQ1 · сценарий S3 · в момент отказа · interface Ethernet0/2.10; shutdown
+исходный заголовок снимка: Meridian lab. Authorized access only.
+------------------------------------------------------------------------------
+CORE-HQ1>conf t
+            ^
+% Invalid input detected at '^' marker.
+
+CORE-HQ1>
+Dec  6 23:53:53.658: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: ] [Source: UNKNOWN] [localport: 0] at 23:53:53 UTC Sun Dec 6 2026
+CORE-HQ1>interface Ethernet0/2.10
+          ^
+% Invalid input detected at '^' marker.
+
+CORE-HQ1>shutdown
+Translating "shutdown"...domain server (10.255.255.1) (10.255.255.2)
+ (10.255.255.1) (10.255.255.2)
+Translating "shutdown"...domain server (10.255.255.1) (10.255.255.2)
+
+Translating "shutdown"...domain server (10.255.255.1) (10.255.255.2)
+
+% Bad IP address or host name
+% Unknown command or computer name, or unable to find computer address
+CORE-HQ1>end
+Translating "end"...domain server (10.255.255.1) (10.255.255.2)
+ (10.255.255.1) (10.255.255.2)
+Translating "end"...domain server (10.255.255.1) (10.255.255.2)
+
+Translating "end"...domain server (10.255.255.1) (10.255.255.2)
+
+% Bad IP address or host name
+% Unknown command or computer name, or unable to find computer address
+CORE-HQ1>
+
+==============================================================================
+[t115_s3_standby_during_raw.log]
+узел CORE-HQ2 · сценарий S3 · в момент отказа · show standby brief
+исходный заголовок снимка: === 2026-12-07 02:54:03 S3 during: CORE2 + CORE1 standby ===
+------------------------------------------------------------------------------
+
+CORE-HQ2>terminal length 0
+CORE-HQ2>show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   100   Standby 10.1.10.2       local           10.1.10.1
+Et0/2.10    110  100   Standby FE80::A8BB:CCFF:FE00:9020
+                                               local           FE80::5:73FF:FEA0:6E
+Et0/2.20    20   110 P Active  local           10.1.20.2       10.1.20.1
+Et0/2.20    120  110 P Active  local           FE80::A8BB:CCFF:FE00:9020
+                                                               FE80::5:73FF:FEA0:78
+Et0/2.99    99   100   Standby 10.1.99.2       local           10.1.99.1
+Et0/2.99    199  100   Standby FE80::A8BB:CCFF:FE00:9020
+                                               local           FE80::5:73FF:FEA0:C7
+CORE-HQ2>
+CORE-HQ1>terminal length 0
+CORE-HQ1>show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   110 P Active  local           10.1.10.3       10.1.10.1
+Et0/2.10    110  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:6E
+Et0/2.20    20   100   Standby 10.1.20.3       local           10.1.20.1
+Et0/2.20    120  100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:78
+Et0/2.99    99   110 P Active  local           10.1.99.3       10.1.99.1
+Et0/2.99    199  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:C7
+CORE-HQ1>
+
+==============================================================================
+[t115_s3b_core2_during_raw.log]
+узел CORE-HQ2 · сценарий S3b · в момент отказа · enable; show standby brief
+исходный заголовок снимка: === 2026-12-07 02:57:02 S3b: CORE-HQ2 show standby brief during failover ===
+------------------------------------------------------------------------------
+
+CORE-HQ2>
+CORE-HQ2>
+Dec  6 23:57:03.274: %BGP-5-NBR_RESET: Neighbor FD00:255:255::1 reset (BGP Notification sent)
+Dec  6 23:57:03.274: %BGP-5-ADJCHANGE: neighbor FD00:255:255::1 Down BGP Notification sent
+Dec  6 23:57:03.274: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:255::1 IPv6 Unicast topology base removed from session  BGP Notification sent
+CORE-HQ2>enable
+Password: 
+CORE-HQ2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   100   Active  local           unknown         10.1.10.1
+Et0/2.10    110  100   Active  local           unknown         FE80::5:73FF:FEA0:6E
+Et0/2.20    20   110 P Active  local           10.1.20.2       10.1.20.1
+Et0/2.20    120  110 P Active  local           FE80::A8BB:CCFF:FE00:9020
+                                                               FE80::5:73FF:FEA0:78
+Et0/2.99    99   100   Standby 10.1.99.2       local           10.1.99.1
+Et0/2.99    199  100   Standby FE80::A8BB:CCFF:FE00:9020
+                                               local           FE80::5:73FF:FEA0:C7
+CORE-HQ2#
+CORE-HQ2#
+[END]
+
+==============================================================================
+[t115_s3b_pcHQ1_during_raw.log]
+узел VPCS · сценарий S3b · в момент отказа · pipe2 failed; ping 10.2.10.11
+исходный заголовок снимка: === 2026-12-07 02:56:48 S3b: PC-HQ1 bursts to 10.2.10.11 (t+1.5s baseline, t+7s during failover, t+19s after failover) ===
+------------------------------------------------------------------------------
+84 bytes from 10.2.10.11 icmp_seq=2 ttl=60 time=1.450 ms
+84 bytes from 10.2.10.11 icmp_seq=3 ttl=60 time=1.588 ms
+84 bytes from 10.2.10.11 icmp_seq=4 ttl=60 time=1.206 ms
+84 bytes from 10.2.10.11 icmp_seq=5 ttl=60 time=1.576 ms
+
+
+VPCS> pipe2 failed
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 10.2.10.11
+
+84 bytes from 10.2.10.11 icmp_seq=1 ttl=60 time=1.531 ms
+84 bytes from 10.2.10.11 icmp_seq=2 ttl=60 time=1.670 ms
+84 bytes from 10.2.10.11 icmp_seq=3 ttl=60 time=1.445 ms
+84 bytes from 10.2.10.11 icmp_seq=4 ttl=60 time=1.580 ms
+10.2.10.11 icmp_seq=5 timeout
+ping 10.2.10.11
+
+
+VPCS> ping 10.2.10.11
+
+10.2.10.11 icmp_seq=1 timeout
+10.2.10.11 icmp_seq=2 timeout
+84 bytes from 10.2.10.11 icmp_seq=3 ttl=59 time=1.918 ms
+84 bytes from 10.2.10.11 icmp_seq=4 ttl=59 time=1.560 ms
+84 bytes from 10.2.10.11 icmp_seq=5 ttl=59 time=1.466 ms
+
+
+VPCS> ping 10.2.10.11
+
+84 bytes from 10.2.10.11 icmp_seq=1 ttl=59 time=2.024 ms
+84 bytes from 10.2.10.11 icmp_seq=2 ttl=59 time=1.678 ms
+84 bytes from 10.2.10.11 icmp_seq=3 ttl=59 time=1.558 ms
+84 bytes from 10.2.10.11 icmp_seq=4 ttl=59 time=1.403 ms
+84 bytes from 10.2.10.11 icmp_seq=5 ttl=59 time=1.454 ms
+
+
+VPCS> 
+
+VPCS> 
+
+==============================================================================
+[t120_s4_hq1_shut_raw.log]
+узел EDGE-HQ1 · сценарий S4 · в момент отказа · disable; enable; interface Tunnel0  +3
+исходный заголовок снимка: === 2026-12-07 03:00:11 S4: EDGE-HQ1 shutdown Tunnel0 (t+4.1s) + dmvpn/ospf2 during ===
+------------------------------------------------------------------------------
+
+EDGE-HQ1#
+EDGE-HQ1#disable
+EDGE-HQ1>enable
+Password: 
+EDGE-HQ1#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-HQ1(config)#interface Tunnel0
+EDGE-HQ1(config-if)#shutdown
+EDGE-HQ1(config-if)#
+Dec  7 00:00:17.374: %OSPF-5-ADJCHG: Process 2, Nbr 10.255.255.13 on Tunnel0 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec  7 00:00:17.374: %OSPF-5-ADJCHG: Process 2, Nbr 10.255.255.12 on Tunnel0 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec  7 00:00:17.374: %OSPF-5-ADJCHG: Process 2, Nbr 198.51.100.13 on Tunnel0 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec  7 00:00:17.374: %OSPF-5-ADJCHG: Process 2, Nbr 10.255.255.11 on Tunnel0 from FULL to DOWN, Neighbor Down: Interface down or detached
+EDGE-HQ1(config-if)#
+Dec  7 00:00:19.375: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to down
+Dec  7 00:00:19.375: %LINK-5-CHANGED: Interface Tunnel0, changed state to administratively down
+EDGE-HQ1(config-if)#show dmvpn
+                      ^
+% Invalid input detected at '^' marker.
+
+EDGE-HQ1(config-if)#show ip ospf 2 neighbor brief
+                      ^
+% Invalid input detected at '^' marker.
+
+EDGE-HQ1(config-if)#
+EDGE-HQ1(config-if)#
+
+==============================================================================
+[t120_s4_pcN1_during_raw.log]
+узел VPCS · сценарий S4 · в момент отказа · ping 10.1.10.11
+исходный заголовок снимка: === 2026-12-07 03:00:11 S4 during: PC-N1 bursts to 10.1.10.11 ===
+------------------------------------------------------------------------------
+
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 10.1.10.11
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=1.556 ms
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.558 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.751 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=2.586 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.564 ms
+
+
+VPCS> ping 10.1.10.11
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=1.666 ms
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.633 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.567 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=1.609 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.415 ms
+
+
+VPCS> ping 10.1.10.11
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=1.704 ms
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.373 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.413 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=2.016 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.376 ms
+
+
+VPCS> 
+
+VPCS> 
+
+==============================================================================
+[t125_s5_n1_shut_raw.log]
+узел EDGE-N1 · сценарий S5 · в момент отказа · disable; enable; interface Ethernet0/0  +4
+исходный заголовок снимка: === 2026-12-07 03:04:47 S5: EDGE-N1 shutdown Et0/0 (t+3.9s) + bgp/route/ospf during ===
+------------------------------------------------------------------------------
+
+EDGE-N1#
+EDGE-N1#disable
+EDGE-N1>enable
+Password: 
+EDGE-N1#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-N1(config)#interface Ethernet0/0
+EDGE-N1(config-if)#shutdown
+EDGE-N1(config-if)#end
+EDGE-N1#
+Dec  7 00:04:53.312: %BGP-5-NBR_RESET: Neighbor FD00:255:0:15::2 reset (Interface flap)
+Dec  7 00:04:53.318: %BGP-5-ADJCHANGE: neighbor FD00:255:0:15::2 Down Interface flap
+Dec  7 00:04:53.318: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:0:15::2 IPv6 Unicast topology base removed from session  Interface flap
+Dec  7 00:04:53.318: %BGP-5-NBR_RESET: Neighbor 198.51.100.18 reset (Interface flap)
+Dec  7 00:04:53.323: %BGP-5-ADJCHANGE: neighbor 198.51.100.18 Down Interface flap
+Dec  7 00:04:53.323: %BGP_SESSION-5-ADJCHANGE: neighbor 198.51.100.18 IPv4 Unicast topology base removed from session  Interface flap
+EDGE-N1#
+Dec  7 00:04:53.713: %SYS-5-CONFIG_I: Configured from console by console
+EDGE-N1#
+Dec  7 00:04:55.317: %LINK-5-CHANGED: Interface Ethernet0/0, changed state to administratively down
+Dec  7 00:04:56.321: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to down
+EDGE-N1#show ip bgp summary
+BGP router identifier 10.255.255.11, local AS number 65000
+BGP table version is 65, main routing table version 65
+2 network entries using 288 bytes of memory
+2 path entries using 160 bytes of memory
+3/2 BGP path/bestpath attribute entries using 456 bytes of memory
+1 BGP AS-PATH entries using 24 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 928 total bytes of memory
+BGP activity 42/39 prefixes, 53/50 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.18   4        64601       0       0        1    0    0 00:00:07 Idle
+EDGE-N1#show ip route 10.1.10.11
+Routing entry for 10.1.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:00:11 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.2, from 198.51.100.13, 00:00:11 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+    10.255.254.1, from 198.51.100.9, 00:00:11 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+EDGE-N1#show ip ospf 2 neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+198.51.100.9      0   FULL/  -        00:00:06    10.255.254.1    Tunnel0
+198.51.100.13     0   FULL/  -        00:00:06    10.255.254.2    Tunnel0
+EDGE-N1#
+EDGE-N1#
+
+==============================================================================
+[t125_s5_pcN1_during_raw.log]
+узел VPCS · сценарий S5 · в момент отказа · ping 10.1.10.11
+исходный заголовок снимка: === 2026-12-07 03:04:47 S5 during: PC-N1 bursts to 10.1.10.11 ===
+------------------------------------------------------------------------------
+
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 10.1.10.11
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=2.527 ms
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.534 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.495 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=1.714 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.439 ms
+
+
+VPCS> ping 10.1.10.11
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=1.555 ms
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.541 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.537 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=1.674 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.648 ms
+
+
+VPCS> ping 10.1.10.11
+
+84 bytes from 10.1.10.11 icmp_seq=1 ttl=60 time=1.433 ms
+84 bytes from 10.1.10.11 icmp_seq=2 ttl=60 time=1.466 ms
+84 bytes from 10.1.10.11 icmp_seq=3 ttl=60 time=1.816 ms
+84 bytes from 10.1.10.11 icmp_seq=4 ttl=60 time=1.475 ms
+84 bytes from 10.1.10.11 icmp_seq=5 ttl=60 time=1.494 ms
+
+
+VPCS> 
+
+VPCS> 
+
+==============================================================================
+[t130_s6_pcHQ1_during_raw.log]
+узел VPCS · сценарий S6 · в момент отказа · ping 10.2.10.11
+исходный заголовок снимка: === 2026-12-07 03:07:33 S6 during: PC-HQ1 bursts to 10.2.10.11 ===
+------------------------------------------------------------------------------
+led
+Bad command: "pipe2 failed". Use ? for help.
+
+
+VPCS> 
+
+VPCS> 
+
+VPCS> ping 10.2.10.11
+
+84 bytes from 10.2.10.11 icmp_seq=1 ttl=60 time=2.415 ms
+10.2.10.11 icmp_seq=2 timeout
+10.2.10.11 icmp_seq=3 timeout
+10.2.10.11 icmp_seq=4 timeout
+ping 10.2.10.11
+10.2.10.11 icmp_seq=5 timeout
+
+
+VPCS> ping 10.2.10.11
+
+10.2.10.11 icmp_seq=1 timeout
+10.2.10.11 icmp_seq=2 timeout
+10.2.10.11 icmp_seq=3 timeout
+10.2.10.11 icmp_seq=4 timeout
+ping 10.2.10.11
+10.2.10.11 icmp_seq=5 timeout
+
+
+VPCS> ping 10.2.10.11
+
+10.2.10.11 icmp_seq=1 timeout
+10.2.10.11 icmp_seq=2 timeout
+10.2.10.11 icmp_seq=3 timeout
+10.2.10.11 icmp_seq=4 timeout
+10.2.10.11 icmp_seq=5 timeout
+
+
+VPCS> 
+
+VPCS> 
+
+==============================================================================
+[t130_s6_sw1_shut_raw.log]
+узел SW-HQ1 · сценарий S6 · в момент отказа · interface Ethernet0/0; shutdown; show spanning-tree vlan 10  +1
+исходный заголовок снимка: === 2026-12-07 03:07:33 S6: SW-HQ1 shutdown Et0/0 (t+2.4s) + STP during ===
+------------------------------------------------------------------------------
+
+SW-HQ1#
+SW-HQ1#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW-HQ1(config)#interface Ethernet0/0
+SW-HQ1(config-if)#shutdown
+SW-HQ1(config-if)#end
+SW-HQ1#
+*Dec  7 00:07:37.834: %SYS-5-CONFIG_I: Configured from console by console
+SW-HQ1#
+*Dec  7 00:07:39.424: %LINK-5-CHANGED: Interface Ethernet0/0, changed state to administratively down
+*Dec  7 00:07:40.424: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to down
+SW-HQ1#show spanning-tree vlan 10
+
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24586
+             Address     aabb.cc00.b000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24586  (priority 24576 sys-id-ext 10)
+             Address     aabb.cc00.b000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/1               Desg FWD 100       128.2    Shr 
+Et0/3               Desg FWD 100       128.4    Shr Edge 
+Po1                 Desg FWD 100       128.65   Shr 
+
+
+SW-HQ1#show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Et0/2(P)    
+
+SW-HQ1#
+SW-HQ1#
+
+==============================================================================
+[t130_s6b_core1_during_raw.log]
+узел CORE-HQ1 · сценарий S6b · в момент отказа · disable; enable; show standby brief  +1
+исходный заголовок снимка: === 2026-12-07 03:09:46 S6b during: CORE-HQ1 standby (isolated) ===
+------------------------------------------------------------------------------
+
+CORE-HQ1#
+CORE-HQ1#disable
+CORE-HQ1>
+Dec  7 00:09:47.191: %BGP-5-NBR_RESET: Neighbor FD00:255:255::2 reset (BGP Notification sent)
+Dec  7 00:09:47.191: %BGP-5-NBR_RESET: Neighbor 10.255.255.2 reset (BGP Notification sent)
+Dec  7 00:09:47.191: %BGP-5-ADJCHANGE: neighbor 10.255.255.2 Down BGP Notification sent
+Dec  7 00:09:47.191: %BGP_SESSION-5-ADJCHANGE: neighbor 10.255.255.2 IPv4 Unicast topology base removed from session  BGP Notification sent
+Dec  7 00:09:47.191: %BGP-5-ADJCHANGE: neighbor FD00:255:255::2 Down BGP Notification sent
+Dec  7 00:09:47.191: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:255::2 IPv6 Unicast topology base removed from session  BGP Notification sent
+CORE-HQ1>enable
+Password: 
+CORE-HQ1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   110 P Active  local           unknown         10.1.10.1
+Et0/2.10    110  110 P Active  local           unknown         FE80::5:73FF:FEA0:6E
+Et0/2.20    20   100   Active  local           unknown         10.1.20.1
+Et0/2.20    120  100   Active  local           unknown         FE80::5:73FF:FEA0:78
+Et0/2.99    99   110 P Active  local           unknown         10.1.99.1
+Et0/2.99    199  110 P Active  local           unknown         FE80::5:73FF:FEA0:C7
+CORE-HQ1#show interfaces Ethernet0/2 | include line is
+CORE-HQ1#
+CORE-HQ1#
+
+==============================================================================
+[t135_s7_during_core1_raw.log]
+узел CORE-HQ1 · сценарий S7 · в момент отказа · disable; enable; ping FD00:2:10::1 source FD00:1:10::1  +3
+исходный заголовок снимка: === 2026-12-07 03:14:47 S7 during: CORE-HQ1 v6 pings + bgp6 paths during VT outage ===
+------------------------------------------------------------------------------
+
+CORE-HQ1#
+CORE-HQ1#disable
+CORE-HQ1>enable
+Password: 
+CORE-HQ1#ping FD00:2:10::1 source FD00:1:10::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to FD00:2:10::1, timeout is 2 seconds:
+Packet sent with a source address of FD00:1:10::1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+CORE-HQ1#ping FD00:4:10::1 source FD00:1:10::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to FD00:4:10::1, timeout is 2 seconds:
+Packet sent with a source address of FD00:1:10::1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+CORE-HQ1#show bgp ipv6 unicast FD00:2::/32
+BGP routing table entry for FD00:2::/32, version 52
+Paths: (2 available, best #2, table default)
+  Not advertised to any peer
+  Refresh Epoch 2
+  64601 65003
+    FD00:255:255::1 (metric 10) from FD00:255:255::2 (10.255.255.2)
+      Origin IGP, metric 0, localpref 200, valid, internal
+      Originator: 10.255.255.1, Cluster list: 10.255.255.1
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 1
+  64601 65003
+    FD00:255:255::1 (metric 10) from FD00:255:255::1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 200, valid, internal, best
+      rx pathid: 0, tx pathid: 0x0
+CORE-HQ1#show bgp ipv6 unicast FD00:4::/32
+BGP routing table entry for FD00:4::/32, version 47
+Paths: (2 available, best #2, table default)
+  Not advertised to any peer
+  Refresh Epoch 2
+  64601 64603 64602 65005
+    FD00:255:255::1 (metric 10) from FD00:255:255::2 (10.255.255.2)
+      Origin IGP, metric 0, localpref 200, valid, internal
+      Originator: 10.255.255.1, Cluster list: 10.255.255.1
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 1
+  64601 64603 64602 65005
+    FD00:255:255::1 (metric 10) from FD00:255:255::1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 200, valid, internal, best
+      rx pathid: 0, tx pathid: 0x0
+CORE-HQ1#
+CORE-HQ1#
+
+==============================================================================
+[t135_s7_hq2_shut_raw.log]
+узел EDGE-HQ2 · сценарий S7 · в момент отказа · disable; enable; show bgp ipv6 unicast summary  +3
+исходный заголовок снимка: === 2026-12-07 03:14:26 S7: EDGE-HQ2 shutdown Et0/1 (VT link) + bgp during ===
+------------------------------------------------------------------------------
+Meridian lab. Authorized access only.
+EDGE-HQ2>
+EDGE-HQ2>disable
+EDGE-HQ2>enable
+Password: 
+Dec  7 00:14:28.590: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: ] [Source: UNKNOWN] [localport: 0] at 00:14:28 UTC Mon Dec 7 2026
+EDGE-HQ2#show bgp ipv6 unicast summary
+BGP router identifier 10.255.255.2, local AS number 65000
+BGP table version is 204, main routing table version 204
+5 network entries using 840 bytes of memory
+10 path entries using 1040 bytes of memory
+10/5 BGP path/bestpath attribute entries using 1520 bytes of memory
+10 BGP AS-PATH entries using 320 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 3720 total bytes of memory
+BGP activity 19/6 prefixes, 284/256 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+FD00:255:0:12::2
+                4        64602   16144   16162      204    0    0 13:45:42        4
+FD00:255:255::1 4        65000      90      90      204    0    0 00:03:54        5
+FD00:255:255::3 4        65000      81      92      204    0    0 00:03:57        0
+FD00:255:255::4 4        65000   15763   15932      204    0    0 13:26:31        0
+EDGE-HQ2#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE-HQ2(config)#interface Ethernet0/1
+EDGE-HQ2(config-if)#shutdown
+EDGE-HQ2(config-if)#end
+EDGE-HQ2#
+Dec  7 00:14:36.171: %BGP-5-NBR_RESET: Neighbor FD00:255:0:12::2 reset (Interface flap)
+Dec  7 00:14:36.177: %BGP-5-ADJCHANGE: neighbor FD00:255:0:12::2 Down Interface flap
+Dec  7 00:14:36.177: %BGP_SESSION-5-ADJCHANGE: neighbor FD00:255:0:12::2 IPv6 Unicast topology base removed from session  Interface flap
+Dec  7 00:14:36.177: %BGP-5-NBR_RESET: Neighbor 198.51.100.6 reset (Interface flap)
+Dec  7 00:14:36.182: %BGP-5-ADJCHANGE: neighbor 198.51.100.6 Down Interface flap
+Dec  7 00:14:36.182: %BGP_SESSION-5-ADJCHANGE: neighbor 198.51.100.6 IPv4 Unicast topology base removed from session  Interface flap
+Dec  7 00:14:36.566: %SYS-5-CONFIG_I: Configured from console by console
+EDGE-HQ2#
+Dec  7 00:14:38.172: %LINK-5-CHANGED: Interface Ethernet0/1, changed state to administratively down
+Dec  7 00:14:39.172: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to down
+EDGE-HQ2#show ip bgp summary
+BGP router identifier 10.255.255.2, local AS number 65000
+BGP table version is 3267, main routing table version 3267
+8 network entries using 1152 bytes of memory
+13 path entries using 1040 bytes of memory
+13/4 BGP path/bestpath attribute entries using 1976 bytes of memory
+10 BGP AS-PATH entries using 320 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 4488 total bytes of memory
+BGP activity 19/6 prefixes, 284/265 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000      92      93     3267    0    0 00:04:12        7
+10.255.255.3    4        65000      86      91     3267    0    0 00:04:07        0
+10.255.255.4    4        65000   15788   16191     3267    0    0 13:27:48        0
+198.51.100.6    4        64602       0       0        1    0    0 00:00:09 Idle
+EDGE-HQ2#
+Dec  7 00:14:44.586: %OSPF-5-ADJCHG: Process 2, Nbr 10.255.255.13 on Tunnel0 from LOADING to FULL, Loading Done
+EDGE-HQ2#show bgp ipv6 unicast summary
+BGP router identifier 10.255.255.2, local AS number 65000
+BGP table version is 204, main routing table version 204
+5 network entries using 840 bytes of memory
+6 path entries using 624 bytes of memory
+6/5 BGP path/bestpath attribute entries using 912 bytes of memory
+5 BGP AS-PATH entries using 152 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 2528 total bytes of memory
+BGP activity 19/6 prefixes, 284/265 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+FD00:255:0:12::2
+                4        64602       0       0        1    0    0 00:00:12 Idle
+FD00:255:255::1 4        65000      96      96      204    0    0 00:04:12        5
+FD00:255:255::3 4        65000      87      98      204    0    0 00:04:14        0
+FD00:255:255::4 4        65000   15769   15938      204    0    0 13:26:48        0
+EDGE-HQ2#
+EDGE-HQ2#
+
+==============================================================================
+[t135_s7b_during_core1_raw.log]
+узел CORE-HQ1 · сценарий S7b · в момент отказа · disable; enable; ping FD00:2:10::1 source FD00:1:10::1  +3
+исходный заголовок снимка: === 2026-12-07 03:15:57 S7b during: CORE-HQ1 v6 pings + path reroute (expect best via ::2) ===
+------------------------------------------------------------------------------
+
+CORE-HQ1#
+CORE-HQ1#disable
+CORE-HQ1>enable
+Password: 
+CORE-HQ1#ping FD00:2:10::1 source FD00:1:10::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to FD00:2:10::1, timeout is 2 seconds:
+Packet sent with a source address of FD00:1:10::1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+CORE-HQ1#ping FD00:4:10::1 source FD00:1:10::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to FD00:4:10::1, timeout is 2 seconds:
+Packet sent with a source address of FD00:1:10::1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+CORE-HQ1#show bgp ipv6 unicast FD00:2::/32
+BGP routing table entry for FD00:2::/32, version 62
+Paths: (2 available, best #2, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  64602 64603 64601 65003
+    FD00:255:255::2 (metric 20) from FD00:255:255::1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 100, valid, internal
+      Originator: 10.255.255.2, Cluster list: 10.255.255.1
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 2
+  64602 64603 64601 65003
+    FD00:255:255::2 (metric 20) from FD00:255:255::2 (10.255.255.2)
+      Origin IGP, metric 0, localpref 100, valid, internal, best
+      rx pathid: 0, tx pathid: 0x0
+CORE-HQ1#show bgp ipv6 unicast FD00:4::/32
+BGP routing table entry for FD00:4::/32, version 64
+Paths: (2 available, best #2, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  64602 65005
+    FD00:255:255::2 (metric 20) from FD00:255:255::1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 100, valid, internal
+      Originator: 10.255.255.2, Cluster list: 10.255.255.1
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 2
+  64602 65005
+    FD00:255:255::2 (metric 20) from FD00:255:255::2 (10.255.255.2)
+      Origin IGP, metric 0, localpref 100, valid, internal, best
+      rx pathid: 0, tx pathid: 0x0
+CORE-HQ1#
+CORE-HQ1#
+
+==============================================================================
+[t135_s7b_after_core1_raw.log]
+узел CORE-HQ1 · сценарий S7b · после возврата · disable; enable; show bgp ipv6 unicast FD00:2::/32  +1
+исходный заголовок снимка: === 2026-12-07 03:17:53 S7b after: CORE-HQ1 best path back + v6 ping ===
+------------------------------------------------------------------------------
+
+CORE-HQ1#
+CORE-HQ1#disable
+CORE-HQ1>enable
+Password: 
+CORE-HQ1#show bgp ipv6 unicast FD00:2::/32
+BGP routing table entry for FD00:2::/32, version 66
+Paths: (2 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  64601 65003
+    FD00:255:255::1 (metric 10) from FD00:255:255::1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 200, valid, internal, best
+      rx pathid: 0, tx pathid: 0x0
+  Refresh Epoch 2
+  64601 65003
+    FD00:255:255::1 (metric 10) from FD00:255:255::2 (10.255.255.2)
+      Origin IGP, metric 0, localpref 200, valid, internal
+      Originator: 10.255.255.1, Cluster list: 10.255.255.1
+      rx pathid: 0, tx pathid: 0
+CORE-HQ1#ping FD00:2:10::1 source FD00:1:10::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to FD00:2:10::1, timeout is 2 seconds:
+Packet sent with a source address of FD00:1:10::1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+CORE-HQ1#
+CORE-HQ1#

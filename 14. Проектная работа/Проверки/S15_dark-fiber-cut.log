@@ -1,0 +1,1448 @@
+# S15_dark-fiber-cut.log
+
+S15: обрыв тёмного волокна между серверными - пять станций, две серверные, FIB до и в окне.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t670_s15_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S15 · замер · show ip interface brief | include Ethernet0/1|Ethernet0/2; show ip ospf neighbor | include FULL|DOWN; show standby brief  +2
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:31:59 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:32:01.058 UTC Wed Dec 16 2026
+CORE-HQ1# show ip interface brief | include Ethernet0/1|Ethernet0/2
+Ethernet0/1                10.255.0.9      YES NVRAM  up                    up      
+Ethernet0/2                unassigned      YES NVRAM  up                    up      
+Ethernet0/2.10             10.1.10.2       YES NVRAM  up                    up      
+Ethernet0/2.20             10.1.20.2       YES NVRAM  up                    up      
+Ethernet0/2.99             10.1.99.2       YES NVRAM  up                    up      
+Ethernet0/2.130            10.1.130.130    YES manual up                    up      
+Ethernet0/2.140            10.1.140.130    YES manual up                    up      
+Ethernet0/2.150            10.1.150.130    YES manual up                    up      
+Ethernet0/2.230            10.5.230.131    YES manual up                    up      
+Ethernet0/2.240            10.5.240.131    YES manual up                    up      
+Ethernet0/2.250            10.5.250.131    YES manual up                    up      
+CORE-HQ1# show ip ospf neighbor | include FULL|DOWN
+10.255.255.4      0   FULL/  -        00:00:39    10.5.240.130    Ethernet0/2.240
+10.255.255.4      0   FULL/  -        00:00:34    10.5.230.130    Ethernet0/2.230
+10.255.255.4      0   FULL/  -        00:00:30    10.1.140.131    Ethernet0/2.140
+10.255.255.4      0   FULL/  -        00:00:39    10.1.130.131    Ethernet0/2.130
+10.255.255.4      0   FULL/  -        00:00:38    10.1.99.3       Ethernet0/2.99
+10.255.255.4      0   FULL/  -        00:00:31    10.1.20.3       Ethernet0/2.20
+10.255.255.4      0   FULL/  -        00:00:32    10.1.10.3       Ethernet0/2.10
+10.255.255.4      0   FULL/  -        00:00:37    10.255.0.10     Ethernet0/1
+10.255.255.1      0   FULL/  -        00:00:31    10.255.0.1      Ethernet0/0
+CORE-HQ1# show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   110 P Active  local           10.1.10.3       10.1.10.1
+Et0/2.10    110  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:6E
+Et0/2.20    20   100   Standby 10.1.20.3       local           10.1.20.1
+Et0/2.20    120  100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:78
+Et0/2.99    99   110 P Active  local           10.1.99.3       10.1.99.1
+Et0/2.99    199  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:C7
+Et0/2.130   130  110 P Active  local           10.1.130.131    10.1.130.129
+Et0/2.130   1130 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:46A
+Et0/2.140   140  110 P Active  local           10.1.140.131    10.1.140.129
+Et0/2.140   1140 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:474
+Et0/2.150   150  110 P Active  local           10.1.150.131    10.1.150.129
+Et0/2.150   1150 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:47E
+Et0/2.230   230  100   Standby 10.5.230.130    local           10.5.230.129
+Et0/2.230   1230 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4CE
+Et0/2.240   240  100   Standby 10.5.240.130    local           10.5.240.129
+Et0/2.240   1240 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4D8
+Et0/2.250   250  100   Standby 10.5.250.130    local           10.5.250.129
+Et0/2.250   1250 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4E2
+CORE-HQ1# show ip route 10.5.230.10
+Routing entry for 10.5.230.10/32
+  Known via "ospf 1", distance 110, metric 11, type intra area
+  Last update from 10.1.130.131 on Ethernet0/2.130, 00:07:18 ago
+  Routing Descriptor Blocks:
+    10.1.130.131, from 10.255.255.4, 00:07:18 ago, via Ethernet0/2.130
+      Route metric is 11, traffic share count is 1
+  * 10.1.99.3, from 10.255.255.4, 15:25:43 ago, via Ethernet0/2.99
+      Route metric is 11, traffic share count is 1
+    10.1.20.3, from 10.255.255.4, 15:25:43 ago, via Ethernet0/2.20
+      Route metric is 11, traffic share count is 1
+    10.1.10.3, from 10.255.255.4, 15:25:43 ago, via Ethernet0/2.10
+      Route metric is 11, traffic share count is 1
+CORE-HQ1# show ip cef 10.5.230.10
+10.5.230.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+### CORE-HQ1 | конфиг | 2026-12-16 14:32:30 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/1
+   shutdown
+
+### CORE-HQ1 | конфиг | 2026-12-16 14:34:41 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/1
+   no shutdown
+
+==============================================================================
+[t670_s15_PC-E1_raw.log]
+узел PC-E1 · сценарий S15 · замер · ping 10.3.10.1; ping 10.5.230.10 -c 5 -w 1000; ping 10.1.140.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-16 14:32:00 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 10.3.10.1
+84 bytes from 10.3.10.1 icmp_seq=1 ttl=255 time=0.168 ms
+84 bytes from 10.3.10.1 icmp_seq=2 ttl=255 time=0.211 ms
+84 bytes from 10.3.10.1 icmp_seq=3 ttl=255 time=0.270 ms
+84 bytes from 10.3.10.1 icmp_seq=4 ttl=255 time=0.275 ms
+84 bytes from 10.3.10.1 icmp_seq=5 ttl=255 time=0.320 ms
+PC-E1> ping 10.5.230.10 -c 5 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.233 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=0.950 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.036 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.263 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.266 ms
+PC-E1> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.028 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=0.888 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=0.874 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=0.891 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=0.762 ms
+
+==============================================================================
+[t670_s15_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий S15 · замер · ping 10.1.10.1; ping 10.5.230.10 -c 5 -w 1000; ping 10.5.250.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-16 14:32:00 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 10.1.10.1
+84 bytes from 10.1.10.1 icmp_seq=1 ttl=255 time=0.301 ms
+84 bytes from 10.1.10.1 icmp_seq=2 ttl=255 time=0.602 ms
+84 bytes from 10.1.10.1 icmp_seq=3 ttl=255 time=0.533 ms
+84 bytes from 10.1.10.1 icmp_seq=4 ttl=255 time=0.542 ms
+84 bytes from 10.1.10.1 icmp_seq=5 ttl=255 time=0.493 ms
+PC-HQ1> ping 10.5.230.10 -c 5 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=255 time=0.748 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=255 time=0.633 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=255 time=0.664 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=255 time=0.754 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=255 time=0.745 ms
+PC-HQ1> ping 10.5.250.10 -c 5 -w 1000
+84 bytes from 10.5.250.10 icmp_seq=1 ttl=255 time=1.080 ms
+84 bytes from 10.5.250.10 icmp_seq=2 ttl=255 time=0.692 ms
+84 bytes from 10.5.250.10 icmp_seq=3 ttl=255 time=0.720 ms
+84 bytes from 10.5.250.10 icmp_seq=4 ttl=255 time=0.612 ms
+84 bytes from 10.5.250.10 icmp_seq=5 ttl=255 time=0.809 ms
+
+==============================================================================
+[t670_s15_PC-HQ2_raw.log]
+узел PC-HQ2 · сценарий S15 · замер · ping 10.1.20.1; ping 10.1.140.10 -c 5 -w 1000; ping 10.1.150.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-HQ2 | VPCS | хост-время 2026-12-16 14:32:00 MSK
+------------------------------------------------------------------------------
+PC-HQ2> ping 10.1.20.1
+84 bytes from 10.1.20.1 icmp_seq=1 ttl=255 time=0.300 ms
+84 bytes from 10.1.20.1 icmp_seq=2 ttl=255 time=0.600 ms
+84 bytes from 10.1.20.1 icmp_seq=3 ttl=255 time=0.418 ms
+84 bytes from 10.1.20.1 icmp_seq=4 ttl=255 time=0.376 ms
+84 bytes from 10.1.20.1 icmp_seq=5 ttl=255 time=0.448 ms
+PC-HQ2> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=255 time=0.821 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=255 time=0.678 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=255 time=0.763 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=255 time=0.728 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=255 time=0.756 ms
+PC-HQ2> ping 10.1.150.10 -c 5 -w 1000
+84 bytes from 10.1.150.10 icmp_seq=1 ttl=255 time=1.542 ms
+84 bytes from 10.1.150.10 icmp_seq=2 ttl=255 time=0.660 ms
+84 bytes from 10.1.150.10 icmp_seq=3 ttl=255 time=0.931 ms
+84 bytes from 10.1.150.10 icmp_seq=4 ttl=255 time=0.640 ms
+84 bytes from 10.1.150.10 icmp_seq=5 ttl=255 time=1.408 ms
+
+==============================================================================
+[t670_s15_PC-N1_raw.log]
+узел PC-N1 · сценарий S15 · замер · ping 10.2.10.1; ping 10.1.140.10 -c 5 -w 1000; ping 10.5.230.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-16 14:32:00 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.315 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.481 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=1.835 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.416 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.423 ms
+PC-N1> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.192 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=0.999 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.143 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=0.958 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.372 ms
+PC-N1> ping 10.5.230.10 -c 5 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.600 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=1.743 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.780 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=2.133 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.671 ms
+
+==============================================================================
+[t670_s15_PC-S1_raw.log]
+узел PC-S1 · сценарий S15 · замер · ping 10.4.10.1; ping 10.5.240.10 -c 5 -w 1000; ping 10.1.140.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-16 14:32:00 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 10.4.10.1
+84 bytes from 10.4.10.1 icmp_seq=1 ttl=255 time=0.161 ms
+84 bytes from 10.4.10.1 icmp_seq=2 ttl=255 time=0.265 ms
+84 bytes from 10.4.10.1 icmp_seq=3 ttl=255 time=0.238 ms
+84 bytes from 10.4.10.1 icmp_seq=4 ttl=255 time=0.196 ms
+84 bytes from 10.4.10.1 icmp_seq=5 ttl=255 time=0.244 ms
+PC-S1> ping 10.5.240.10 -c 5 -w 1000
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=252 time=1.344 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=252 time=1.082 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=252 time=1.235 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=252 time=1.068 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=252 time=2.270 ms
+PC-S1> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.477 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.220 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.208 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=1.002 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.276 ms
+
+==============================================================================
+[t670_s15_SW-HQ1_raw.log]
+узел SW-HQ1 · сценарий S15 · замер · show etherchannel summary; show interfaces trunk; show spanning-tree vlan 10  +2
+исходный заголовок снимка: узел SW-HQ1 | хост-время 2026-12-16 14:31:59 MSK | prompt=SW-HQ1#
+------------------------------------------------------------------------------
+SW-HQ1# show clock
+*11:32:01.873 UTC Wed Dec 16 2026
+SW-HQ1# show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Et0/2(P)    
+SW-HQ1# show interfaces trunk
+Port        Mode             Encapsulation  Status        Native vlan
+Et0/0       on               802.1q         trunking      999
+Et0/1       on               802.1q         trunking      999
+Po1         on               802.1q         trunking      999
+
+Port        Vlans allowed on trunk
+Et0/0       10,20,99,130,140,150,230,240,250
+Et0/1       10,20,99,130,140,150,230,240,250
+Po1         10,20,99,130,140,150,230,240,250
+
+Port        Vlans allowed and active in management domain
+Et0/0       10,20,99,130,140,150,230,240,250
+Et0/1       10,20,99,130,140,150,230,240,250
+Po1         10,20,99,130,140,150,230,240,250
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Et0/0       10,20,99,130,140,150,230,240,250
+Et0/1       10,20,99,130,140,150,230,240,250
+Po1         10,20,99,130,140,150,230,240,250
+SW-HQ1# show spanning-tree vlan 10
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24586
+             Address     aabb.cc00.b000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24586  (priority 24576 sys-id-ext 10)
+             Address     aabb.cc00.b000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/0               Desg FWD 100       128.1    Shr 
+Et0/1               Desg FWD 100       128.2    Shr 
+Et0/3               Desg FWD 100       128.4    Shr Edge 
+Po1                 Desg FWD 100       128.65   Shr 
+SW-HQ1# show spanning-tree vlan 230
+VLAN0230
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32998
+             Address     aabb.cc00.b000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32998  (priority 32768 sys-id-ext 230)
+             Address     aabb.cc00.b000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/0               Desg FWD 100       128.1    Shr 
+Et0/1               Desg FWD 100       128.2    Shr 
+Po1                 Desg FWD 100       128.65   Shr 
+SW-HQ1# show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone, 
+                  D - Remote, C - CVTA, M - Two-port Mac Relay 
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+SW-HQ2           Eth 0/2           176             R S I  Linux Uni Eth 0/2
+CORE-HQ1.meridian.local
+                 Eth 0/0           127              R B   Linux Uni Eth 0/2
+
+==============================================================================
+[t671_s15_win_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S15 · окно отказа · show ip interface brief | include Ethernet0/1|Ethernet0/2; show ip ospf neighbor | include FULL|DOWN; show standby brief  +2
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:33:15 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:33:17.770 UTC Wed Dec 16 2026
+CORE-HQ1# show ip interface brief | include Ethernet0/1|Ethernet0/2
+Ethernet0/1                10.255.0.9      YES NVRAM  administratively down down    
+Ethernet0/2                unassigned      YES NVRAM  up                    up      
+Ethernet0/2.10             10.1.10.2       YES NVRAM  up                    up      
+Ethernet0/2.20             10.1.20.2       YES NVRAM  up                    up      
+Ethernet0/2.99             10.1.99.2       YES NVRAM  up                    up      
+Ethernet0/2.130            10.1.130.130    YES manual up                    up      
+Ethernet0/2.140            10.1.140.130    YES manual up                    up      
+Ethernet0/2.150            10.1.150.130    YES manual up                    up      
+Ethernet0/2.230            10.5.230.131    YES manual up                    up      
+Ethernet0/2.240            10.5.240.131    YES manual up                    up      
+Ethernet0/2.250            10.5.250.131    YES manual up                    up      
+CORE-HQ1# show ip ospf neighbor | include FULL|DOWN
+10.255.255.4      0   FULL/  -        00:00:38    10.5.240.130    Ethernet0/2.240
+10.255.255.4      0   FULL/  -        00:00:32    10.5.230.130    Ethernet0/2.230
+10.255.255.4      0   FULL/  -        00:00:39    10.1.140.131    Ethernet0/2.140
+10.255.255.4      0   FULL/  -        00:00:37    10.1.130.131    Ethernet0/2.130
+10.255.255.4      0   FULL/  -        00:00:38    10.1.99.3       Ethernet0/2.99
+10.255.255.4      0   FULL/  -        00:00:39    10.1.20.3       Ethernet0/2.20
+10.255.255.4      0   FULL/  -        00:00:32    10.1.10.3       Ethernet0/2.10
+10.255.255.1      0   FULL/  -        00:00:38    10.255.0.1      Ethernet0/0
+CORE-HQ1# show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   110 P Active  local           10.1.10.3       10.1.10.1
+Et0/2.10    110  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:6E
+Et0/2.20    20   100   Standby 10.1.20.3       local           10.1.20.1
+Et0/2.20    120  100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:78
+Et0/2.99    99   110 P Active  local           10.1.99.3       10.1.99.1
+Et0/2.99    199  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:C7
+Et0/2.130   130  110 P Active  local           10.1.130.131    10.1.130.129
+Et0/2.130   1130 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:46A
+Et0/2.140   140  110 P Active  local           10.1.140.131    10.1.140.129
+Et0/2.140   1140 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:474
+Et0/2.150   150  110 P Active  local           10.1.150.131    10.1.150.129
+Et0/2.150   1150 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:47E
+Et0/2.230   230  100   Standby 10.5.230.130    local           10.5.230.129
+Et0/2.230   1230 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4CE
+Et0/2.240   240  100   Standby 10.5.240.130    local           10.5.240.129
+Et0/2.240   1240 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4D8
+Et0/2.250   250  100   Standby 10.5.250.130    local           10.5.250.129
+Et0/2.250   1250 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4E2
+CORE-HQ1# show ip route 10.5.230.10
+Routing entry for 10.5.230.10/32
+  Known via "ospf 1", distance 110, metric 11, type intra area
+  Last update from 10.1.130.131 on Ethernet0/2.130, 00:08:34 ago
+  Routing Descriptor Blocks:
+    10.1.130.131, from 10.255.255.4, 00:08:34 ago, via Ethernet0/2.130
+      Route metric is 11, traffic share count is 1
+  * 10.1.99.3, from 10.255.255.4, 15:26:59 ago, via Ethernet0/2.99
+      Route metric is 11, traffic share count is 1
+    10.1.20.3, from 10.255.255.4, 15:26:59 ago, via Ethernet0/2.20
+      Route metric is 11, traffic share count is 1
+    10.1.10.3, from 10.255.255.4, 15:26:59 ago, via Ethernet0/2.10
+      Route metric is 11, traffic share count is 1
+CORE-HQ1# show ip cef 10.5.230.10
+10.5.230.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+
+==============================================================================
+[t671_s15_win_PC-E1_raw.log]
+узел PC-E1 · сценарий S15 · окно отказа · ping 10.3.10.1; ping 10.5.230.10 -c 60 -w 1000; ping 10.1.140.10 -c 60 -w 1000
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-16 14:32:26 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 10.3.10.1
+84 bytes from 10.3.10.1 icmp_seq=1 ttl=255 time=0.218 ms
+84 bytes from 10.3.10.1 icmp_seq=2 ttl=255 time=0.259 ms
+84 bytes from 10.3.10.1 icmp_seq=3 ttl=255 time=0.215 ms
+84 bytes from 10.3.10.1 icmp_seq=4 ttl=255 time=0.216 ms
+84 bytes from 10.3.10.1 icmp_seq=5 ttl=255 time=0.213 ms
+PC-E1> ping 10.5.230.10 -c 60 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.253 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=1.523 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.327 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.161 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.243 ms
+84 bytes from 10.5.230.10 icmp_seq=6 ttl=252 time=1.249 ms
+84 bytes from 10.5.230.10 icmp_seq=7 ttl=252 time=1.126 ms
+84 bytes from 10.5.230.10 icmp_seq=8 ttl=252 time=1.579 ms
+84 bytes from 10.5.230.10 icmp_seq=9 ttl=252 time=1.425 ms
+84 bytes from 10.5.230.10 icmp_seq=10 ttl=252 time=1.484 ms
+84 bytes from 10.5.230.10 icmp_seq=11 ttl=252 time=1.341 ms
+84 bytes from 10.5.230.10 icmp_seq=12 ttl=252 time=1.330 ms
+84 bytes from 10.5.230.10 icmp_seq=13 ttl=252 time=1.399 ms
+84 bytes from 10.5.230.10 icmp_seq=14 ttl=252 time=1.218 ms
+84 bytes from 10.5.230.10 icmp_seq=15 ttl=252 time=1.259 ms
+84 bytes from 10.5.230.10 icmp_seq=16 ttl=252 time=1.724 ms
+84 bytes from 10.5.230.10 icmp_seq=17 ttl=252 time=1.486 ms
+84 bytes from 10.5.230.10 icmp_seq=18 ttl=252 time=1.426 ms
+84 bytes from 10.5.230.10 icmp_seq=19 ttl=252 time=1.214 ms
+84 bytes from 10.5.230.10 icmp_seq=20 ttl=252 time=1.289 ms
+84 bytes from 10.5.230.10 icmp_seq=21 ttl=252 time=1.121 ms
+84 bytes from 10.5.230.10 icmp_seq=22 ttl=252 time=1.367 ms
+84 bytes from 10.5.230.10 icmp_seq=23 ttl=252 time=1.290 ms
+84 bytes from 10.5.230.10 icmp_seq=24 ttl=252 time=1.244 ms
+84 bytes from 10.5.230.10 icmp_seq=25 ttl=252 time=1.775 ms
+84 bytes from 10.5.230.10 icmp_seq=26 ttl=252 time=1.636 ms
+84 bytes from 10.5.230.10 icmp_seq=27 ttl=252 time=8.889 ms
+84 bytes from 10.5.230.10 icmp_seq=28 ttl=252 time=1.400 ms
+84 bytes from 10.5.230.10 icmp_seq=29 ttl=252 time=1.604 ms
+84 bytes from 10.5.230.10 icmp_seq=30 ttl=252 time=1.192 ms
+84 bytes from 10.5.230.10 icmp_seq=31 ttl=252 time=1.363 ms
+84 bytes from 10.5.230.10 icmp_seq=32 ttl=252 time=1.277 ms
+84 bytes from 10.5.230.10 icmp_seq=33 ttl=252 time=1.487 ms
+84 bytes from 10.5.230.10 icmp_seq=34 ttl=252 time=12.353 ms
+84 bytes from 10.5.230.10 icmp_seq=35 ttl=252 time=1.814 ms
+84 bytes from 10.5.230.10 icmp_seq=36 ttl=252 time=1.367 ms
+84 bytes from 10.5.230.10 icmp_seq=37 ttl=252 time=1.735 ms
+84 bytes from 10.5.230.10 icmp_seq=38 ttl=252 time=1.380 ms
+84 bytes from 10.5.230.10 icmp_seq=39 ttl=252 time=1.447 ms
+84 bytes from 10.5.230.10 icmp_seq=40 ttl=252 time=1.499 ms
+84 bytes from 10.5.230.10 icmp_seq=41 ttl=252 time=1.479 ms
+84 bytes from 10.5.230.10 icmp_seq=42 ttl=252 time=1.655 ms
+84 bytes from 10.5.230.10 icmp_seq=43 ttl=252 time=5.636 ms
+84 bytes from 10.5.230.10 icmp_seq=44 ttl=252 time=1.577 ms
+84 bytes from 10.5.230.10 icmp_seq=45 ttl=252 time=1.626 ms
+84 bytes from 10.5.230.10 icmp_seq=46 ttl=252 time=1.395 ms
+84 bytes from 10.5.230.10 icmp_seq=47 ttl=252 time=1.279 ms
+84 bytes from 10.5.230.10 icmp_seq=48 ttl=252 time=1.610 ms
+84 bytes from 10.5.230.10 icmp_seq=49 ttl=252 time=1.353 ms
+84 bytes from 10.5.230.10 icmp_seq=50 ttl=252 time=1.632 ms
+84 bytes from 10.5.230.10 icmp_seq=51 ttl=252 time=1.513 ms
+84 bytes from 10.5.230.10 icmp_seq=52 ttl=252 time=1.517 ms
+84 bytes from 10.5.230.10 icmp_seq=53 ttl=252 time=1.709 ms
+84 bytes from 10.5.230.10 icmp_seq=54 ttl=252 time=1.471 ms
+84 bytes from 10.5.230.10 icmp_seq=55 ttl=252 time=1.665 ms
+84 bytes from 10.5.230.10 icmp_seq=56 ttl=252 time=1.415 ms
+84 bytes from 10.5.230.10 icmp_seq=57 ttl=252 time=1.367 ms
+84 bytes from 10.5.230.10 icmp_seq=58 ttl=252 time=1.335 ms
+84 bytes from 10.5.230.10 icmp_seq=59 ttl=252 time=1.458 ms
+84 bytes from 10.5.230.10 icmp_seq=60 ttl=252 time=1.593 ms
+PC-E1> ping 10.1.140.10 -c 60 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=0.966 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.052 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.028 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=1.130 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=0.971 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=253 time=1.013 ms
+84 bytes from 10.1.140.10 icmp_seq=7 ttl=253 time=1.063 ms
+84 bytes from 10.1.140.10 icmp_seq=8 ttl=253 time=0.861 ms
+84 bytes from 10.1.140.10 icmp_seq=9 ttl=253 time=1.109 ms
+84 bytes from 10.1.140.10 icmp_seq=10 ttl=253 time=0.926 ms
+84 bytes from 10.1.140.10 icmp_seq=11 ttl=253 time=1.275 ms
+84 bytes from 10.1.140.10 icmp_seq=12 ttl=253 time=1.056 ms
+84 bytes from 10.1.140.10 icmp_seq=13 ttl=253 time=1.219 ms
+84 bytes from 10.1.140.10 icmp_seq=14 ttl=253 time=1.048 ms
+84 bytes from 10.1.140.10 icmp_seq=15 ttl=253 time=1.116 ms
+84 bytes from 10.1.140.10 icmp_seq=16 ttl=253 time=1.058 ms
+84 bytes from 10.1.140.10 icmp_seq=17 ttl=253 time=0.937 ms
+84 bytes from 10.1.140.10 icmp_seq=18 ttl=253 time=1.122 ms
+84 bytes from 10.1.140.10 icmp_seq=19 ttl=253 time=1.139 ms
+84 bytes from 10.1.140.10 icmp_seq=20 ttl=253 time=0.945 ms
+84 bytes from 10.1.140.10 icmp_seq=21 ttl=253 time=1.003 ms
+84 bytes from 10.1.140.10 icmp_seq=22 ttl=253 time=0.950 ms
+84 bytes from 10.1.140.10 icmp_seq=23 ttl=253 time=1.089 ms
+84 bytes from 10.1.140.10 icmp_seq=24 ttl=253 time=1.546 ms
+84 bytes from 10.1.140.10 icmp_seq=25 ttl=253 time=1.044 ms
+84 bytes from 10.1.140.10 icmp_seq=26 ttl=253 time=0.957 ms
+84 bytes from 10.1.140.10 icmp_seq=27 ttl=253 time=0.989 ms
+84 bytes from 10.1.140.10 icmp_seq=28 ttl=253 time=1.016 ms
+84 bytes from 10.1.140.10 icmp_seq=29 ttl=253 time=1.031 ms
+84 bytes from 10.1.140.10 icmp_seq=30 ttl=253 time=1.189 ms
+84 bytes from 10.1.140.10 icmp_seq=31 ttl=253 time=1.053 ms
+84 bytes from 10.1.140.10 icmp_seq=32 ttl=253 time=0.984 ms
+84 bytes from 10.1.140.10 icmp_seq=33 ttl=253 time=1.483 ms
+84 bytes from 10.1.140.10 icmp_seq=34 ttl=253 time=0.809 ms
+84 bytes from 10.1.140.10 icmp_seq=35 ttl=253 time=0.811 ms
+84 bytes from 10.1.140.10 icmp_seq=36 ttl=253 time=0.814 ms
+84 bytes from 10.1.140.10 icmp_seq=37 ttl=253 time=0.860 ms
+84 bytes from 10.1.140.10 icmp_seq=38 ttl=253 time=1.063 ms
+84 bytes from 10.1.140.10 icmp_seq=39 ttl=253 time=1.180 ms
+84 bytes from 10.1.140.10 icmp_seq=40 ttl=253 time=1.111 ms
+84 bytes from 10.1.140.10 icmp_seq=41 ttl=253 time=0.975 ms
+84 bytes from 10.1.140.10 icmp_seq=42 ttl=253 time=0.963 ms
+84 bytes from 10.1.140.10 icmp_seq=43 ttl=253 time=0.965 ms
+84 bytes from 10.1.140.10 icmp_seq=44 ttl=253 time=1.112 ms
+84 bytes from 10.1.140.10 icmp_seq=45 ttl=253 time=0.963 ms
+84 bytes from 10.1.140.10 icmp_seq=46 ttl=253 time=1.011 ms
+84 bytes from 10.1.140.10 icmp_seq=47 ttl=253 time=1.122 ms
+84 bytes from 10.1.140.10 icmp_seq=48 ttl=253 time=1.041 ms
+84 bytes from 10.1.140.10 icmp_seq=49 ttl=253 time=1.058 ms
+84 bytes from 10.1.140.10 icmp_seq=50 ttl=253 time=0.889 ms
+84 bytes from 10.1.140.10 icmp_seq=51 ttl=253 time=1.103 ms
+84 bytes from 10.1.140.10 icmp_seq=52 ttl=253 time=0.989 ms
+84 bytes from 10.1.140.10 icmp_seq=53 ttl=253 time=0.799 ms
+84 bytes from 10.1.140.10 icmp_seq=54 ttl=253 time=0.940 ms
+84 bytes from 10.1.140.10 icmp_seq=55 ttl=253 time=1.069 ms
+84 bytes from 10.1.140.10 icmp_seq=56 ttl=253 time=0.850 ms
+84 bytes from 10.1.140.10 icmp_seq=57 ttl=253 time=0.645 ms
+84 bytes from 10.1.140.10 icmp_seq=58 ttl=253 time=1.006 ms
+84 bytes from 10.1.140.10 icmp_seq=59 ttl=253 time=1.442 ms
+84 bytes from 10.1.140.10 icmp_seq=60 ttl=253 time=1.369 ms
+
+==============================================================================
+[t671_s15_win_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий S15 · окно отказа · ping 10.1.10.1; ping 10.5.230.10 -c 60 -w 1000; ping 10.5.250.10 -c 60 -w 1000
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-16 14:32:26 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 10.1.10.1
+84 bytes from 10.1.10.1 icmp_seq=1 ttl=255 time=0.474 ms
+84 bytes from 10.1.10.1 icmp_seq=2 ttl=255 time=0.447 ms
+84 bytes from 10.1.10.1 icmp_seq=3 ttl=255 time=0.724 ms
+84 bytes from 10.1.10.1 icmp_seq=4 ttl=255 time=0.368 ms
+84 bytes from 10.1.10.1 icmp_seq=5 ttl=255 time=0.486 ms
+PC-HQ1> ping 10.5.230.10 -c 60 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=255 time=0.787 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=255 time=0.907 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=255 time=0.896 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=255 time=0.732 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=255 time=0.757 ms
+84 bytes from 10.5.230.10 icmp_seq=6 ttl=255 time=0.875 ms
+84 bytes from 10.5.230.10 icmp_seq=7 ttl=255 time=0.726 ms
+84 bytes from 10.5.230.10 icmp_seq=8 ttl=255 time=0.820 ms
+84 bytes from 10.5.230.10 icmp_seq=9 ttl=255 time=0.661 ms
+84 bytes from 10.5.230.10 icmp_seq=10 ttl=255 time=0.782 ms
+84 bytes from 10.5.230.10 icmp_seq=11 ttl=255 time=1.007 ms
+84 bytes from 10.5.230.10 icmp_seq=12 ttl=255 time=0.861 ms
+84 bytes from 10.5.230.10 icmp_seq=13 ttl=255 time=0.790 ms
+84 bytes from 10.5.230.10 icmp_seq=14 ttl=255 time=0.585 ms
+84 bytes from 10.5.230.10 icmp_seq=15 ttl=255 time=0.888 ms
+84 bytes from 10.5.230.10 icmp_seq=16 ttl=255 time=0.831 ms
+84 bytes from 10.5.230.10 icmp_seq=17 ttl=255 time=0.742 ms
+84 bytes from 10.5.230.10 icmp_seq=18 ttl=255 time=0.757 ms
+84 bytes from 10.5.230.10 icmp_seq=19 ttl=255 time=0.880 ms
+84 bytes from 10.5.230.10 icmp_seq=20 ttl=255 time=0.809 ms
+84 bytes from 10.5.230.10 icmp_seq=21 ttl=255 time=0.917 ms
+84 bytes from 10.5.230.10 icmp_seq=22 ttl=255 time=0.893 ms
+84 bytes from 10.5.230.10 icmp_seq=23 ttl=255 time=0.871 ms
+84 bytes from 10.5.230.10 icmp_seq=24 ttl=255 time=0.837 ms
+84 bytes from 10.5.230.10 icmp_seq=25 ttl=255 time=0.703 ms
+84 bytes from 10.5.230.10 icmp_seq=26 ttl=255 time=0.654 ms
+84 bytes from 10.5.230.10 icmp_seq=27 ttl=255 time=0.906 ms
+84 bytes from 10.5.230.10 icmp_seq=28 ttl=255 time=0.846 ms
+84 bytes from 10.5.230.10 icmp_seq=29 ttl=255 time=0.785 ms
+84 bytes from 10.5.230.10 icmp_seq=30 ttl=255 time=0.620 ms
+84 bytes from 10.5.230.10 icmp_seq=31 ttl=255 time=0.828 ms
+84 bytes from 10.5.230.10 icmp_seq=32 ttl=255 time=0.697 ms
+84 bytes from 10.5.230.10 icmp_seq=33 ttl=255 time=0.772 ms
+84 bytes from 10.5.230.10 icmp_seq=34 ttl=255 time=0.823 ms
+84 bytes from 10.5.230.10 icmp_seq=35 ttl=255 time=0.802 ms
+84 bytes from 10.5.230.10 icmp_seq=36 ttl=255 time=0.836 ms
+84 bytes from 10.5.230.10 icmp_seq=37 ttl=255 time=0.777 ms
+84 bytes from 10.5.230.10 icmp_seq=38 ttl=255 time=0.835 ms
+84 bytes from 10.5.230.10 icmp_seq=39 ttl=255 time=0.695 ms
+84 bytes from 10.5.230.10 icmp_seq=40 ttl=255 time=0.820 ms
+84 bytes from 10.5.230.10 icmp_seq=41 ttl=255 time=0.641 ms
+84 bytes from 10.5.230.10 icmp_seq=42 ttl=255 time=0.990 ms
+84 bytes from 10.5.230.10 icmp_seq=43 ttl=255 time=5.094 ms
+84 bytes from 10.5.230.10 icmp_seq=44 ttl=255 time=0.877 ms
+84 bytes from 10.5.230.10 icmp_seq=45 ttl=255 time=0.948 ms
+84 bytes from 10.5.230.10 icmp_seq=46 ttl=255 time=1.070 ms
+84 bytes from 10.5.230.10 icmp_seq=47 ttl=255 time=1.076 ms
+84 bytes from 10.5.230.10 icmp_seq=48 ttl=255 time=0.913 ms
+84 bytes from 10.5.230.10 icmp_seq=49 ttl=255 time=0.759 ms
+84 bytes from 10.5.230.10 icmp_seq=50 ttl=255 time=0.779 ms
+84 bytes from 10.5.230.10 icmp_seq=51 ttl=255 time=0.744 ms
+84 bytes from 10.5.230.10 icmp_seq=52 ttl=255 time=0.748 ms
+84 bytes from 10.5.230.10 icmp_seq=53 ttl=255 time=0.874 ms
+84 bytes from 10.5.230.10 icmp_seq=54 ttl=255 time=0.865 ms
+84 bytes from 10.5.230.10 icmp_seq=55 ttl=255 time=0.739 ms
+84 bytes from 10.5.230.10 icmp_seq=56 ttl=255 time=0.893 ms
+84 bytes from 10.5.230.10 icmp_seq=57 ttl=255 time=0.706 ms
+84 bytes from 10.5.230.10 icmp_seq=58 ttl=255 time=0.822 ms
+84 bytes from 10.5.230.10 icmp_seq=59 ttl=255 time=0.900 ms
+84 bytes from 10.5.230.10 icmp_seq=60 ttl=255 time=1.081 ms
+PC-HQ1> ping 10.5.250.10 -c 60 -w 1000
+84 bytes from 10.5.250.10 icmp_seq=1 ttl=255 time=0.790 ms
+84 bytes from 10.5.250.10 icmp_seq=2 ttl=255 time=0.796 ms
+84 bytes from 10.5.250.10 icmp_seq=3 ttl=255 time=0.858 ms
+84 bytes from 10.5.250.10 icmp_seq=4 ttl=255 time=0.801 ms
+84 bytes from 10.5.250.10 icmp_seq=5 ttl=255 time=0.816 ms
+84 bytes from 10.5.250.10 icmp_seq=6 ttl=255 time=0.880 ms
+84 bytes from 10.5.250.10 icmp_seq=7 ttl=255 time=0.799 ms
+84 bytes from 10.5.250.10 icmp_seq=8 ttl=255 time=0.784 ms
+84 bytes from 10.5.250.10 icmp_seq=9 ttl=255 time=0.846 ms
+84 bytes from 10.5.250.10 icmp_seq=10 ttl=255 time=1.400 ms
+84 bytes from 10.5.250.10 icmp_seq=11 ttl=255 time=0.785 ms
+84 bytes from 10.5.250.10 icmp_seq=12 ttl=255 time=0.770 ms
+84 bytes from 10.5.250.10 icmp_seq=13 ttl=255 time=0.810 ms
+84 bytes from 10.5.250.10 icmp_seq=14 ttl=255 time=0.782 ms
+84 bytes from 10.5.250.10 icmp_seq=15 ttl=255 time=1.205 ms
+84 bytes from 10.5.250.10 icmp_seq=16 ttl=255 time=0.843 ms
+84 bytes from 10.5.250.10 icmp_seq=17 ttl=255 time=0.855 ms
+84 bytes from 10.5.250.10 icmp_seq=18 ttl=255 time=0.829 ms
+84 bytes from 10.5.250.10 icmp_seq=19 ttl=255 time=0.857 ms
+84 bytes from 10.5.250.10 icmp_seq=20 ttl=255 time=0.870 ms
+84 bytes from 10.5.250.10 icmp_seq=21 ttl=255 time=1.059 ms
+84 bytes from 10.5.250.10 icmp_seq=22 ttl=255 time=0.788 ms
+84 bytes from 10.5.250.10 icmp_seq=23 ttl=255 time=0.830 ms
+84 bytes from 10.5.250.10 icmp_seq=24 ttl=255 time=0.778 ms
+84 bytes from 10.5.250.10 icmp_seq=25 ttl=255 time=0.861 ms
+84 bytes from 10.5.250.10 icmp_seq=26 ttl=255 time=0.780 ms
+84 bytes from 10.5.250.10 icmp_seq=27 ttl=255 time=0.938 ms
+84 bytes from 10.5.250.10 icmp_seq=28 ttl=255 time=0.908 ms
+84 bytes from 10.5.250.10 icmp_seq=29 ttl=255 time=0.856 ms
+84 bytes from 10.5.250.10 icmp_seq=30 ttl=255 time=0.794 ms
+84 bytes from 10.5.250.10 icmp_seq=31 ttl=255 time=0.969 ms
+84 bytes from 10.5.250.10 icmp_seq=32 ttl=255 time=0.842 ms
+84 bytes from 10.5.250.10 icmp_seq=33 ttl=255 time=1.098 ms
+84 bytes from 10.5.250.10 icmp_seq=34 ttl=255 time=0.769 ms
+84 bytes from 10.5.250.10 icmp_seq=35 ttl=255 time=0.725 ms
+84 bytes from 10.5.250.10 icmp_seq=36 ttl=255 time=0.766 ms
+84 bytes from 10.5.250.10 icmp_seq=37 ttl=255 time=1.123 ms
+84 bytes from 10.5.250.10 icmp_seq=38 ttl=255 time=0.912 ms
+84 bytes from 10.5.250.10 icmp_seq=39 ttl=255 time=0.743 ms
+84 bytes from 10.5.250.10 icmp_seq=40 ttl=255 time=1.091 ms
+84 bytes from 10.5.250.10 icmp_seq=41 ttl=255 time=0.773 ms
+84 bytes from 10.5.250.10 icmp_seq=42 ttl=255 time=0.801 ms
+84 bytes from 10.5.250.10 icmp_seq=43 ttl=255 time=0.643 ms
+84 bytes from 10.5.250.10 icmp_seq=44 ttl=255 time=0.813 ms
+84 bytes from 10.5.250.10 icmp_seq=45 ttl=255 time=0.795 ms
+84 bytes from 10.5.250.10 icmp_seq=46 ttl=255 time=0.916 ms
+84 bytes from 10.5.250.10 icmp_seq=47 ttl=255 time=0.852 ms
+84 bytes from 10.5.250.10 icmp_seq=48 ttl=255 time=0.811 ms
+84 bytes from 10.5.250.10 icmp_seq=49 ttl=255 time=0.762 ms
+84 bytes from 10.5.250.10 icmp_seq=50 ttl=255 time=5.068 ms
+84 bytes from 10.5.250.10 icmp_seq=51 ttl=255 time=5.027 ms
+84 bytes from 10.5.250.10 icmp_seq=52 ttl=255 time=0.813 ms
+84 bytes from 10.5.250.10 icmp_seq=53 ttl=255 time=0.997 ms
+84 bytes from 10.5.250.10 icmp_seq=54 ttl=255 time=0.889 ms
+84 bytes from 10.5.250.10 icmp_seq=55 ttl=255 time=0.930 ms
+84 bytes from 10.5.250.10 icmp_seq=56 ttl=255 time=0.899 ms
+84 bytes from 10.5.250.10 icmp_seq=57 ttl=255 time=1.087 ms
+84 bytes from 10.5.250.10 icmp_seq=58 ttl=255 time=0.801 ms
+84 bytes from 10.5.250.10 icmp_seq=59 ttl=255 time=0.969 ms
+84 bytes from 10.5.250.10 icmp_seq=60 ttl=255 time=0.765 ms
+
+==============================================================================
+[t671_s15_win_PC-HQ2_raw.log]
+узел PC-HQ2 · сценарий S15 · окно отказа · ping 10.1.20.1; ping 10.1.140.10 -c 60 -w 1000; ping 10.1.150.10 -c 60 -w 1000
+исходный заголовок снимка: узел PC-HQ2 | VPCS | хост-время 2026-12-16 14:32:26 MSK
+------------------------------------------------------------------------------
+PC-HQ2> ping 10.1.20.1
+84 bytes from 10.1.20.1 icmp_seq=1 ttl=255 time=0.331 ms
+84 bytes from 10.1.20.1 icmp_seq=2 ttl=255 time=0.426 ms
+84 bytes from 10.1.20.1 icmp_seq=3 ttl=255 time=0.348 ms
+84 bytes from 10.1.20.1 icmp_seq=4 ttl=255 time=0.409 ms
+84 bytes from 10.1.20.1 icmp_seq=5 ttl=255 time=0.507 ms
+PC-HQ2> ping 10.1.140.10 -c 60 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=255 time=0.813 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=255 time=0.599 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=255 time=0.888 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=255 time=0.664 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=255 time=0.722 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=255 time=0.793 ms
+84 bytes from 10.1.140.10 icmp_seq=7 ttl=255 time=0.722 ms
+84 bytes from 10.1.140.10 icmp_seq=8 ttl=255 time=0.857 ms
+84 bytes from 10.1.140.10 icmp_seq=9 ttl=255 time=0.801 ms
+84 bytes from 10.1.140.10 icmp_seq=10 ttl=255 time=0.797 ms
+84 bytes from 10.1.140.10 icmp_seq=11 ttl=255 time=0.845 ms
+84 bytes from 10.1.140.10 icmp_seq=12 ttl=255 time=0.847 ms
+84 bytes from 10.1.140.10 icmp_seq=13 ttl=255 time=0.742 ms
+84 bytes from 10.1.140.10 icmp_seq=14 ttl=255 time=0.840 ms
+84 bytes from 10.1.140.10 icmp_seq=15 ttl=255 time=0.739 ms
+84 bytes from 10.1.140.10 icmp_seq=16 ttl=255 time=0.925 ms
+84 bytes from 10.1.140.10 icmp_seq=17 ttl=255 time=0.762 ms
+84 bytes from 10.1.140.10 icmp_seq=18 ttl=255 time=0.734 ms
+84 bytes from 10.1.140.10 icmp_seq=19 ttl=255 time=0.831 ms
+84 bytes from 10.1.140.10 icmp_seq=20 ttl=255 time=0.692 ms
+84 bytes from 10.1.140.10 icmp_seq=21 ttl=255 time=0.650 ms
+84 bytes from 10.1.140.10 icmp_seq=22 ttl=255 time=0.730 ms
+84 bytes from 10.1.140.10 icmp_seq=23 ttl=255 time=0.829 ms
+84 bytes from 10.1.140.10 icmp_seq=24 ttl=255 time=0.672 ms
+84 bytes from 10.1.140.10 icmp_seq=25 ttl=255 time=0.698 ms
+84 bytes from 10.1.140.10 icmp_seq=26 ttl=255 time=0.715 ms
+84 bytes from 10.1.140.10 icmp_seq=27 ttl=255 time=0.678 ms
+84 bytes from 10.1.140.10 icmp_seq=28 ttl=255 time=0.729 ms
+84 bytes from 10.1.140.10 icmp_seq=29 ttl=255 time=0.640 ms
+84 bytes from 10.1.140.10 icmp_seq=30 ttl=255 time=0.820 ms
+84 bytes from 10.1.140.10 icmp_seq=31 ttl=255 time=0.707 ms
+84 bytes from 10.1.140.10 icmp_seq=32 ttl=255 time=0.635 ms
+84 bytes from 10.1.140.10 icmp_seq=33 ttl=255 time=0.772 ms
+84 bytes from 10.1.140.10 icmp_seq=34 ttl=255 time=0.774 ms
+84 bytes from 10.1.140.10 icmp_seq=35 ttl=255 time=0.851 ms
+84 bytes from 10.1.140.10 icmp_seq=36 ttl=255 time=0.796 ms
+84 bytes from 10.1.140.10 icmp_seq=37 ttl=255 time=0.904 ms
+84 bytes from 10.1.140.10 icmp_seq=38 ttl=255 time=0.757 ms
+84 bytes from 10.1.140.10 icmp_seq=39 ttl=255 time=0.698 ms
+84 bytes from 10.1.140.10 icmp_seq=40 ttl=255 time=0.779 ms
+84 bytes from 10.1.140.10 icmp_seq=41 ttl=255 time=0.927 ms
+84 bytes from 10.1.140.10 icmp_seq=42 ttl=255 time=0.745 ms
+84 bytes from 10.1.140.10 icmp_seq=43 ttl=255 time=0.712 ms
+84 bytes from 10.1.140.10 icmp_seq=44 ttl=255 time=0.861 ms
+84 bytes from 10.1.140.10 icmp_seq=45 ttl=255 time=0.877 ms
+84 bytes from 10.1.140.10 icmp_seq=46 ttl=255 time=0.863 ms
+84 bytes from 10.1.140.10 icmp_seq=47 ttl=255 time=0.847 ms
+84 bytes from 10.1.140.10 icmp_seq=48 ttl=255 time=0.889 ms
+84 bytes from 10.1.140.10 icmp_seq=49 ttl=255 time=0.659 ms
+84 bytes from 10.1.140.10 icmp_seq=50 ttl=255 time=1.054 ms
+84 bytes from 10.1.140.10 icmp_seq=51 ttl=255 time=0.635 ms
+84 bytes from 10.1.140.10 icmp_seq=52 ttl=255 time=0.706 ms
+84 bytes from 10.1.140.10 icmp_seq=53 ttl=255 time=0.713 ms
+84 bytes from 10.1.140.10 icmp_seq=54 ttl=255 time=0.870 ms
+84 bytes from 10.1.140.10 icmp_seq=55 ttl=255 time=0.960 ms
+84 bytes from 10.1.140.10 icmp_seq=56 ttl=255 time=0.756 ms
+84 bytes from 10.1.140.10 icmp_seq=57 ttl=255 time=0.807 ms
+84 bytes from 10.1.140.10 icmp_seq=58 ttl=255 time=0.707 ms
+84 bytes from 10.1.140.10 icmp_seq=59 ttl=255 time=0.919 ms
+84 bytes from 10.1.140.10 icmp_seq=60 ttl=255 time=0.619 ms
+PC-HQ2> ping 10.1.150.10 -c 60 -w 1000
+84 bytes from 10.1.150.10 icmp_seq=1 ttl=255 time=0.902 ms
+84 bytes from 10.1.150.10 icmp_seq=2 ttl=255 time=0.591 ms
+84 bytes from 10.1.150.10 icmp_seq=3 ttl=255 time=0.696 ms
+84 bytes from 10.1.150.10 icmp_seq=4 ttl=255 time=0.715 ms
+84 bytes from 10.1.150.10 icmp_seq=5 ttl=255 time=0.682 ms
+84 bytes from 10.1.150.10 icmp_seq=6 ttl=255 time=0.726 ms
+84 bytes from 10.1.150.10 icmp_seq=7 ttl=255 time=0.740 ms
+84 bytes from 10.1.150.10 icmp_seq=8 ttl=255 time=0.857 ms
+84 bytes from 10.1.150.10 icmp_seq=9 ttl=255 time=0.788 ms
+84 bytes from 10.1.150.10 icmp_seq=10 ttl=255 time=0.609 ms
+84 bytes from 10.1.150.10 icmp_seq=11 ttl=255 time=0.865 ms
+84 bytes from 10.1.150.10 icmp_seq=12 ttl=255 time=0.910 ms
+84 bytes from 10.1.150.10 icmp_seq=13 ttl=255 time=0.823 ms
+84 bytes from 10.1.150.10 icmp_seq=14 ttl=255 time=5.041 ms
+84 bytes from 10.1.150.10 icmp_seq=15 ttl=255 time=0.822 ms
+84 bytes from 10.1.150.10 icmp_seq=16 ttl=255 time=0.856 ms
+84 bytes from 10.1.150.10 icmp_seq=17 ttl=255 time=0.954 ms
+84 bytes from 10.1.150.10 icmp_seq=18 ttl=255 time=0.936 ms
+84 bytes from 10.1.150.10 icmp_seq=19 ttl=255 time=0.806 ms
+84 bytes from 10.1.150.10 icmp_seq=20 ttl=255 time=0.901 ms
+84 bytes from 10.1.150.10 icmp_seq=21 ttl=255 time=0.748 ms
+84 bytes from 10.1.150.10 icmp_seq=22 ttl=255 time=0.917 ms
+84 bytes from 10.1.150.10 icmp_seq=23 ttl=255 time=0.889 ms
+84 bytes from 10.1.150.10 icmp_seq=24 ttl=255 time=1.096 ms
+84 bytes from 10.1.150.10 icmp_seq=25 ttl=255 time=0.970 ms
+84 bytes from 10.1.150.10 icmp_seq=26 ttl=255 time=0.877 ms
+84 bytes from 10.1.150.10 icmp_seq=27 ttl=255 time=0.871 ms
+84 bytes from 10.1.150.10 icmp_seq=28 ttl=255 time=1.017 ms
+84 bytes from 10.1.150.10 icmp_seq=29 ttl=255 time=0.818 ms
+84 bytes from 10.1.150.10 icmp_seq=30 ttl=255 time=0.939 ms
+84 bytes from 10.1.150.10 icmp_seq=31 ttl=255 time=0.990 ms
+84 bytes from 10.1.150.10 icmp_seq=32 ttl=255 time=0.829 ms
+84 bytes from 10.1.150.10 icmp_seq=33 ttl=255 time=0.700 ms
+84 bytes from 10.1.150.10 icmp_seq=34 ttl=255 time=0.884 ms
+84 bytes from 10.1.150.10 icmp_seq=35 ttl=255 time=0.751 ms
+84 bytes from 10.1.150.10 icmp_seq=36 ttl=255 time=0.820 ms
+84 bytes from 10.1.150.10 icmp_seq=37 ttl=255 time=0.905 ms
+84 bytes from 10.1.150.10 icmp_seq=38 ttl=255 time=0.806 ms
+84 bytes from 10.1.150.10 icmp_seq=39 ttl=255 time=0.872 ms
+84 bytes from 10.1.150.10 icmp_seq=40 ttl=255 time=0.798 ms
+84 bytes from 10.1.150.10 icmp_seq=41 ttl=255 time=0.737 ms
+84 bytes from 10.1.150.10 icmp_seq=42 ttl=255 time=0.867 ms
+84 bytes from 10.1.150.10 icmp_seq=43 ttl=255 time=0.938 ms
+84 bytes from 10.1.150.10 icmp_seq=44 ttl=255 time=0.757 ms
+84 bytes from 10.1.150.10 icmp_seq=45 ttl=255 time=0.542 ms
+84 bytes from 10.1.150.10 icmp_seq=46 ttl=255 time=0.741 ms
+84 bytes from 10.1.150.10 icmp_seq=47 ttl=255 time=0.709 ms
+84 bytes from 10.1.150.10 icmp_seq=48 ttl=255 time=0.726 ms
+84 bytes from 10.1.150.10 icmp_seq=49 ttl=255 time=0.680 ms
+84 bytes from 10.1.150.10 icmp_seq=50 ttl=255 time=0.878 ms
+84 bytes from 10.1.150.10 icmp_seq=51 ttl=255 time=0.955 ms
+84 bytes from 10.1.150.10 icmp_seq=52 ttl=255 time=0.907 ms
+84 bytes from 10.1.150.10 icmp_seq=53 ttl=255 time=0.851 ms
+84 bytes from 10.1.150.10 icmp_seq=54 ttl=255 time=0.665 ms
+84 bytes from 10.1.150.10 icmp_seq=55 ttl=255 time=0.793 ms
+84 bytes from 10.1.150.10 icmp_seq=56 ttl=255 time=0.832 ms
+84 bytes from 10.1.150.10 icmp_seq=57 ttl=255 time=0.803 ms
+84 bytes from 10.1.150.10 icmp_seq=58 ttl=255 time=0.742 ms
+84 bytes from 10.1.150.10 icmp_seq=59 ttl=255 time=0.672 ms
+84 bytes from 10.1.150.10 icmp_seq=60 ttl=255 time=0.884 ms
+
+==============================================================================
+[t671_s15_win_PC-N1_raw.log]
+узел PC-N1 · сценарий S15 · окно отказа · ping 10.2.10.1; ping 10.1.140.10 -c 60 -w 1000; ping 10.5.230.10 -c 60 -w 1000
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-16 14:32:26 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.459 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.472 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.559 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.486 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.491 ms
+PC-N1> ping 10.1.140.10 -c 60 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.205 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.514 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.127 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=0.924 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.051 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=253 time=1.457 ms
+84 bytes from 10.1.140.10 icmp_seq=7 ttl=253 time=1.309 ms
+84 bytes from 10.1.140.10 icmp_seq=8 ttl=253 time=1.009 ms
+84 bytes from 10.1.140.10 icmp_seq=9 ttl=253 time=1.287 ms
+84 bytes from 10.1.140.10 icmp_seq=10 ttl=253 time=1.301 ms
+84 bytes from 10.1.140.10 icmp_seq=11 ttl=253 time=1.168 ms
+84 bytes from 10.1.140.10 icmp_seq=12 ttl=253 time=1.235 ms
+84 bytes from 10.1.140.10 icmp_seq=13 ttl=253 time=1.069 ms
+84 bytes from 10.1.140.10 icmp_seq=14 ttl=253 time=1.150 ms
+84 bytes from 10.1.140.10 icmp_seq=15 ttl=253 time=1.201 ms
+84 bytes from 10.1.140.10 icmp_seq=16 ttl=253 time=1.288 ms
+84 bytes from 10.1.140.10 icmp_seq=17 ttl=253 time=1.164 ms
+84 bytes from 10.1.140.10 icmp_seq=18 ttl=253 time=1.194 ms
+84 bytes from 10.1.140.10 icmp_seq=19 ttl=253 time=1.298 ms
+84 bytes from 10.1.140.10 icmp_seq=20 ttl=253 time=1.027 ms
+84 bytes from 10.1.140.10 icmp_seq=21 ttl=253 time=1.176 ms
+84 bytes from 10.1.140.10 icmp_seq=22 ttl=253 time=1.316 ms
+84 bytes from 10.1.140.10 icmp_seq=23 ttl=253 time=1.454 ms
+84 bytes from 10.1.140.10 icmp_seq=24 ttl=253 time=1.193 ms
+84 bytes from 10.1.140.10 icmp_seq=25 ttl=253 time=1.237 ms
+84 bytes from 10.1.140.10 icmp_seq=26 ttl=253 time=1.272 ms
+84 bytes from 10.1.140.10 icmp_seq=27 ttl=253 time=13.406 ms
+84 bytes from 10.1.140.10 icmp_seq=28 ttl=253 time=1.231 ms
+84 bytes from 10.1.140.10 icmp_seq=29 ttl=253 time=1.390 ms
+84 bytes from 10.1.140.10 icmp_seq=30 ttl=253 time=1.020 ms
+84 bytes from 10.1.140.10 icmp_seq=31 ttl=253 time=2.266 ms
+84 bytes from 10.1.140.10 icmp_seq=32 ttl=253 time=1.307 ms
+84 bytes from 10.1.140.10 icmp_seq=33 ttl=253 time=1.329 ms
+84 bytes from 10.1.140.10 icmp_seq=34 ttl=253 time=1.303 ms
+84 bytes from 10.1.140.10 icmp_seq=35 ttl=253 time=1.538 ms
+84 bytes from 10.1.140.10 icmp_seq=36 ttl=253 time=1.161 ms
+84 bytes from 10.1.140.10 icmp_seq=37 ttl=253 time=1.285 ms
+84 bytes from 10.1.140.10 icmp_seq=38 ttl=253 time=1.474 ms
+84 bytes from 10.1.140.10 icmp_seq=39 ttl=253 time=1.147 ms
+84 bytes from 10.1.140.10 icmp_seq=40 ttl=253 time=1.472 ms
+84 bytes from 10.1.140.10 icmp_seq=41 ttl=253 time=1.234 ms
+84 bytes from 10.1.140.10 icmp_seq=42 ttl=253 time=1.183 ms
+84 bytes from 10.1.140.10 icmp_seq=43 ttl=253 time=1.274 ms
+84 bytes from 10.1.140.10 icmp_seq=44 ttl=253 time=1.207 ms
+84 bytes from 10.1.140.10 icmp_seq=45 ttl=253 time=1.318 ms
+84 bytes from 10.1.140.10 icmp_seq=46 ttl=253 time=1.511 ms
+84 bytes from 10.1.140.10 icmp_seq=47 ttl=253 time=1.217 ms
+84 bytes from 10.1.140.10 icmp_seq=48 ttl=253 time=1.193 ms
+84 bytes from 10.1.140.10 icmp_seq=49 ttl=253 time=1.236 ms
+84 bytes from 10.1.140.10 icmp_seq=50 ttl=253 time=1.213 ms
+84 bytes from 10.1.140.10 icmp_seq=51 ttl=253 time=1.304 ms
+84 bytes from 10.1.140.10 icmp_seq=52 ttl=253 time=1.137 ms
+84 bytes from 10.1.140.10 icmp_seq=53 ttl=253 time=5.385 ms
+84 bytes from 10.1.140.10 icmp_seq=54 ttl=253 time=1.222 ms
+84 bytes from 10.1.140.10 icmp_seq=55 ttl=253 time=1.436 ms
+84 bytes from 10.1.140.10 icmp_seq=56 ttl=253 time=1.137 ms
+84 bytes from 10.1.140.10 icmp_seq=57 ttl=253 time=1.138 ms
+84 bytes from 10.1.140.10 icmp_seq=58 ttl=253 time=1.249 ms
+84 bytes from 10.1.140.10 icmp_seq=59 ttl=253 time=1.436 ms
+84 bytes from 10.1.140.10 icmp_seq=60 ttl=253 time=1.361 ms
+PC-N1> ping 10.5.230.10 -c 60 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.456 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=2.142 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.391 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.495 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.568 ms
+84 bytes from 10.5.230.10 icmp_seq=6 ttl=252 time=1.621 ms
+84 bytes from 10.5.230.10 icmp_seq=7 ttl=252 time=1.593 ms
+84 bytes from 10.5.230.10 icmp_seq=8 ttl=252 time=1.305 ms
+84 bytes from 10.5.230.10 icmp_seq=9 ttl=252 time=2.229 ms
+84 bytes from 10.5.230.10 icmp_seq=10 ttl=252 time=1.735 ms
+84 bytes from 10.5.230.10 icmp_seq=11 ttl=252 time=1.720 ms
+84 bytes from 10.5.230.10 icmp_seq=12 ttl=252 time=1.701 ms
+84 bytes from 10.5.230.10 icmp_seq=13 ttl=252 time=1.827 ms
+84 bytes from 10.5.230.10 icmp_seq=14 ttl=252 time=1.655 ms
+84 bytes from 10.5.230.10 icmp_seq=15 ttl=252 time=1.761 ms
+84 bytes from 10.5.230.10 icmp_seq=16 ttl=252 time=1.795 ms
+84 bytes from 10.5.230.10 icmp_seq=17 ttl=252 time=1.842 ms
+84 bytes from 10.5.230.10 icmp_seq=18 ttl=252 time=1.788 ms
+84 bytes from 10.5.230.10 icmp_seq=19 ttl=252 time=1.801 ms
+84 bytes from 10.5.230.10 icmp_seq=20 ttl=252 time=1.555 ms
+84 bytes from 10.5.230.10 icmp_seq=21 ttl=252 time=1.741 ms
+84 bytes from 10.5.230.10 icmp_seq=22 ttl=252 time=1.617 ms
+84 bytes from 10.5.230.10 icmp_seq=23 ttl=252 time=1.668 ms
+84 bytes from 10.5.230.10 icmp_seq=24 ttl=252 time=1.830 ms
+84 bytes from 10.5.230.10 icmp_seq=25 ttl=252 time=1.563 ms
+84 bytes from 10.5.230.10 icmp_seq=26 ttl=252 time=1.716 ms
+84 bytes from 10.5.230.10 icmp_seq=27 ttl=252 time=1.546 ms
+84 bytes from 10.5.230.10 icmp_seq=28 ttl=252 time=1.480 ms
+84 bytes from 10.5.230.10 icmp_seq=29 ttl=252 time=1.896 ms
+84 bytes from 10.5.230.10 icmp_seq=30 ttl=252 time=1.760 ms
+84 bytes from 10.5.230.10 icmp_seq=31 ttl=252 time=1.523 ms
+84 bytes from 10.5.230.10 icmp_seq=32 ttl=252 time=1.563 ms
+84 bytes from 10.5.230.10 icmp_seq=33 ttl=252 time=1.556 ms
+84 bytes from 10.5.230.10 icmp_seq=34 ttl=252 time=1.769 ms
+84 bytes from 10.5.230.10 icmp_seq=35 ttl=252 time=1.916 ms
+84 bytes from 10.5.230.10 icmp_seq=36 ttl=252 time=1.396 ms
+84 bytes from 10.5.230.10 icmp_seq=37 ttl=252 time=1.778 ms
+84 bytes from 10.5.230.10 icmp_seq=38 ttl=252 time=1.595 ms
+84 bytes from 10.5.230.10 icmp_seq=39 ttl=252 time=1.912 ms
+84 bytes from 10.5.230.10 icmp_seq=40 ttl=252 time=1.418 ms
+84 bytes from 10.5.230.10 icmp_seq=41 ttl=252 time=1.632 ms
+84 bytes from 10.5.230.10 icmp_seq=42 ttl=252 time=1.419 ms
+84 bytes from 10.5.230.10 icmp_seq=43 ttl=252 time=1.891 ms
+84 bytes from 10.5.230.10 icmp_seq=44 ttl=252 time=1.658 ms
+84 bytes from 10.5.230.10 icmp_seq=45 ttl=252 time=1.876 ms
+84 bytes from 10.5.230.10 icmp_seq=46 ttl=252 time=1.674 ms
+84 bytes from 10.5.230.10 icmp_seq=47 ttl=252 time=1.656 ms
+84 bytes from 10.5.230.10 icmp_seq=48 ttl=252 time=1.631 ms
+84 bytes from 10.5.230.10 icmp_seq=49 ttl=252 time=1.772 ms
+84 bytes from 10.5.230.10 icmp_seq=50 ttl=252 time=1.846 ms
+84 bytes from 10.5.230.10 icmp_seq=51 ttl=252 time=1.728 ms
+84 bytes from 10.5.230.10 icmp_seq=52 ttl=252 time=1.776 ms
+84 bytes from 10.5.230.10 icmp_seq=53 ttl=252 time=1.883 ms
+84 bytes from 10.5.230.10 icmp_seq=54 ttl=252 time=1.692 ms
+84 bytes from 10.5.230.10 icmp_seq=55 ttl=252 time=1.963 ms
+84 bytes from 10.5.230.10 icmp_seq=56 ttl=252 time=1.863 ms
+84 bytes from 10.5.230.10 icmp_seq=57 ttl=252 time=1.680 ms
+84 bytes from 10.5.230.10 icmp_seq=58 ttl=252 time=1.614 ms
+84 bytes from 10.5.230.10 icmp_seq=59 ttl=252 time=1.961 ms
+84 bytes from 10.5.230.10 icmp_seq=60 ttl=252 time=1.768 ms
+
+==============================================================================
+[t671_s15_win_PC-S1_raw.log]
+узел PC-S1 · сценарий S15 · окно отказа · ping 10.4.10.1; ping 10.5.240.10 -c 60 -w 1000; ping 10.1.140.10 -c 60 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-16 14:32:26 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 10.4.10.1
+84 bytes from 10.4.10.1 icmp_seq=1 ttl=255 time=0.302 ms
+84 bytes from 10.4.10.1 icmp_seq=2 ttl=255 time=0.285 ms
+84 bytes from 10.4.10.1 icmp_seq=3 ttl=255 time=0.322 ms
+84 bytes from 10.4.10.1 icmp_seq=4 ttl=255 time=0.228 ms
+84 bytes from 10.4.10.1 icmp_seq=5 ttl=255 time=0.291 ms
+PC-S1> ping 10.5.240.10 -c 60 -w 1000
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=252 time=1.623 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=252 time=1.252 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=252 time=1.400 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=252 time=1.557 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=252 time=1.559 ms
+84 bytes from 10.5.240.10 icmp_seq=6 ttl=252 time=1.352 ms
+84 bytes from 10.5.240.10 icmp_seq=7 ttl=252 time=1.244 ms
+84 bytes from 10.5.240.10 icmp_seq=8 ttl=252 time=1.649 ms
+84 bytes from 10.5.240.10 icmp_seq=9 ttl=252 time=1.438 ms
+84 bytes from 10.5.240.10 icmp_seq=10 ttl=252 time=1.636 ms
+84 bytes from 10.5.240.10 icmp_seq=11 ttl=252 time=1.503 ms
+84 bytes from 10.5.240.10 icmp_seq=12 ttl=252 time=1.581 ms
+84 bytes from 10.5.240.10 icmp_seq=13 ttl=252 time=1.201 ms
+84 bytes from 10.5.240.10 icmp_seq=14 ttl=252 time=1.489 ms
+84 bytes from 10.5.240.10 icmp_seq=15 ttl=252 time=1.582 ms
+84 bytes from 10.5.240.10 icmp_seq=16 ttl=252 time=1.658 ms
+84 bytes from 10.5.240.10 icmp_seq=17 ttl=252 time=1.432 ms
+84 bytes from 10.5.240.10 icmp_seq=18 ttl=252 time=1.707 ms
+84 bytes from 10.5.240.10 icmp_seq=19 ttl=252 time=1.434 ms
+84 bytes from 10.5.240.10 icmp_seq=20 ttl=252 time=1.279 ms
+84 bytes from 10.5.240.10 icmp_seq=21 ttl=252 time=1.397 ms
+84 bytes from 10.5.240.10 icmp_seq=22 ttl=252 time=1.538 ms
+84 bytes from 10.5.240.10 icmp_seq=23 ttl=252 time=1.662 ms
+84 bytes from 10.5.240.10 icmp_seq=24 ttl=252 time=2.388 ms
+84 bytes from 10.5.240.10 icmp_seq=25 ttl=252 time=1.438 ms
+84 bytes from 10.5.240.10 icmp_seq=26 ttl=252 time=1.606 ms
+84 bytes from 10.5.240.10 icmp_seq=27 ttl=252 time=1.380 ms
+84 bytes from 10.5.240.10 icmp_seq=28 ttl=252 time=1.437 ms
+84 bytes from 10.5.240.10 icmp_seq=29 ttl=252 time=1.410 ms
+84 bytes from 10.5.240.10 icmp_seq=30 ttl=252 time=1.438 ms
+84 bytes from 10.5.240.10 icmp_seq=31 ttl=252 time=1.507 ms
+84 bytes from 10.5.240.10 icmp_seq=32 ttl=252 time=1.502 ms
+84 bytes from 10.5.240.10 icmp_seq=33 ttl=252 time=1.579 ms
+84 bytes from 10.5.240.10 icmp_seq=34 ttl=252 time=1.702 ms
+84 bytes from 10.5.240.10 icmp_seq=35 ttl=252 time=1.358 ms
+84 bytes from 10.5.240.10 icmp_seq=36 ttl=252 time=1.398 ms
+84 bytes from 10.5.240.10 icmp_seq=37 ttl=252 time=1.328 ms
+84 bytes from 10.5.240.10 icmp_seq=38 ttl=252 time=1.252 ms
+84 bytes from 10.5.240.10 icmp_seq=39 ttl=252 time=1.642 ms
+84 bytes from 10.5.240.10 icmp_seq=40 ttl=252 time=1.373 ms
+84 bytes from 10.5.240.10 icmp_seq=41 ttl=252 time=1.749 ms
+84 bytes from 10.5.240.10 icmp_seq=42 ttl=252 time=1.440 ms
+84 bytes from 10.5.240.10 icmp_seq=43 ttl=252 time=1.598 ms
+84 bytes from 10.5.240.10 icmp_seq=44 ttl=252 time=1.406 ms
+84 bytes from 10.5.240.10 icmp_seq=45 ttl=252 time=1.540 ms
+84 bytes from 10.5.240.10 icmp_seq=46 ttl=252 time=1.748 ms
+84 bytes from 10.5.240.10 icmp_seq=47 ttl=252 time=1.529 ms
+84 bytes from 10.5.240.10 icmp_seq=48 ttl=252 time=1.535 ms
+84 bytes from 10.5.240.10 icmp_seq=49 ttl=252 time=1.489 ms
+84 bytes from 10.5.240.10 icmp_seq=50 ttl=252 time=1.521 ms
+84 bytes from 10.5.240.10 icmp_seq=51 ttl=252 time=1.544 ms
+84 bytes from 10.5.240.10 icmp_seq=52 ttl=252 time=1.617 ms
+84 bytes from 10.5.240.10 icmp_seq=53 ttl=252 time=1.494 ms
+84 bytes from 10.5.240.10 icmp_seq=54 ttl=252 time=1.861 ms
+84 bytes from 10.5.240.10 icmp_seq=55 ttl=252 time=1.579 ms
+84 bytes from 10.5.240.10 icmp_seq=56 ttl=252 time=1.335 ms
+84 bytes from 10.5.240.10 icmp_seq=57 ttl=252 time=1.595 ms
+84 bytes from 10.5.240.10 icmp_seq=58 ttl=252 time=1.515 ms
+84 bytes from 10.5.240.10 icmp_seq=59 ttl=252 time=1.334 ms
+84 bytes from 10.5.240.10 icmp_seq=60 ttl=252 time=1.629 ms
+PC-S1> ping 10.1.140.10 -c 60 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.203 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.243 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.065 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=1.380 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.286 ms
+84 bytes from 10.1.140.10 icmp_seq=6 ttl=253 time=1.137 ms
+84 bytes from 10.1.140.10 icmp_seq=7 ttl=253 time=1.131 ms
+84 bytes from 10.1.140.10 icmp_seq=8 ttl=253 time=1.405 ms
+84 bytes from 10.1.140.10 icmp_seq=9 ttl=253 time=1.156 ms
+84 bytes from 10.1.140.10 icmp_seq=10 ttl=253 time=1.391 ms
+84 bytes from 10.1.140.10 icmp_seq=11 ttl=253 time=1.447 ms
+84 bytes from 10.1.140.10 icmp_seq=12 ttl=253 time=1.206 ms
+84 bytes from 10.1.140.10 icmp_seq=13 ttl=253 time=1.571 ms
+84 bytes from 10.1.140.10 icmp_seq=14 ttl=253 time=1.128 ms
+84 bytes from 10.1.140.10 icmp_seq=15 ttl=253 time=1.333 ms
+84 bytes from 10.1.140.10 icmp_seq=16 ttl=253 time=1.393 ms
+84 bytes from 10.1.140.10 icmp_seq=17 ttl=253 time=1.538 ms
+84 bytes from 10.1.140.10 icmp_seq=18 ttl=253 time=1.007 ms
+84 bytes from 10.1.140.10 icmp_seq=19 ttl=253 time=1.258 ms
+84 bytes from 10.1.140.10 icmp_seq=20 ttl=253 time=1.524 ms
+84 bytes from 10.1.140.10 icmp_seq=21 ttl=253 time=1.239 ms
+84 bytes from 10.1.140.10 icmp_seq=22 ttl=253 time=1.228 ms
+84 bytes from 10.1.140.10 icmp_seq=23 ttl=253 time=1.288 ms
+84 bytes from 10.1.140.10 icmp_seq=24 ttl=253 time=1.213 ms
+84 bytes from 10.1.140.10 icmp_seq=25 ttl=253 time=1.325 ms
+84 bytes from 10.1.140.10 icmp_seq=26 ttl=253 time=1.214 ms
+84 bytes from 10.1.140.10 icmp_seq=27 ttl=253 time=1.204 ms
+84 bytes from 10.1.140.10 icmp_seq=28 ttl=253 time=1.239 ms
+84 bytes from 10.1.140.10 icmp_seq=29 ttl=253 time=1.284 ms
+84 bytes from 10.1.140.10 icmp_seq=30 ttl=253 time=1.377 ms
+84 bytes from 10.1.140.10 icmp_seq=31 ttl=253 time=1.044 ms
+84 bytes from 10.1.140.10 icmp_seq=32 ttl=253 time=1.403 ms
+84 bytes from 10.1.140.10 icmp_seq=33 ttl=253 time=1.328 ms
+84 bytes from 10.1.140.10 icmp_seq=34 ttl=253 time=1.396 ms
+84 bytes from 10.1.140.10 icmp_seq=35 ttl=253 time=1.077 ms
+84 bytes from 10.1.140.10 icmp_seq=36 ttl=253 time=1.285 ms
+84 bytes from 10.1.140.10 icmp_seq=37 ttl=253 time=1.039 ms
+84 bytes from 10.1.140.10 icmp_seq=38 ttl=253 time=0.994 ms
+84 bytes from 10.1.140.10 icmp_seq=39 ttl=253 time=1.131 ms
+84 bytes from 10.1.140.10 icmp_seq=40 ttl=253 time=1.209 ms
+84 bytes from 10.1.140.10 icmp_seq=41 ttl=253 time=1.208 ms
+84 bytes from 10.1.140.10 icmp_seq=42 ttl=253 time=1.207 ms
+84 bytes from 10.1.140.10 icmp_seq=43 ttl=253 time=1.237 ms
+84 bytes from 10.1.140.10 icmp_seq=44 ttl=253 time=1.237 ms
+84 bytes from 10.1.140.10 icmp_seq=45 ttl=253 time=1.156 ms
+84 bytes from 10.1.140.10 icmp_seq=46 ttl=253 time=1.001 ms
+84 bytes from 10.1.140.10 icmp_seq=47 ttl=253 time=1.100 ms
+84 bytes from 10.1.140.10 icmp_seq=48 ttl=253 time=1.082 ms
+84 bytes from 10.1.140.10 icmp_seq=49 ttl=253 time=1.208 ms
+84 bytes from 10.1.140.10 icmp_seq=50 ttl=253 time=1.080 ms
+84 bytes from 10.1.140.10 icmp_seq=51 ttl=253 time=1.296 ms
+84 bytes from 10.1.140.10 icmp_seq=52 ttl=253 time=1.188 ms
+84 bytes from 10.1.140.10 icmp_seq=53 ttl=253 time=1.162 ms
+84 bytes from 10.1.140.10 icmp_seq=54 ttl=253 time=1.313 ms
+84 bytes from 10.1.140.10 icmp_seq=55 ttl=253 time=1.222 ms
+84 bytes from 10.1.140.10 icmp_seq=56 ttl=253 time=1.261 ms
+84 bytes from 10.1.140.10 icmp_seq=57 ttl=253 time=1.187 ms
+84 bytes from 10.1.140.10 icmp_seq=58 ttl=253 time=1.198 ms
+84 bytes from 10.1.140.10 icmp_seq=59 ttl=253 time=0.897 ms
+84 bytes from 10.1.140.10 icmp_seq=60 ttl=253 time=1.311 ms
+
+==============================================================================
+[t671_s15_win_SW-HQ1_raw.log]
+узел SW-HQ1 · сценарий S15 · окно отказа · show etherchannel summary; show interfaces trunk; show spanning-tree vlan 10  +2
+исходный заголовок снимка: узел SW-HQ1 | хост-время 2026-12-16 14:33:16 MSK | prompt=SW-HQ1#
+------------------------------------------------------------------------------
+SW-HQ1# show clock
+*11:33:18.610 UTC Wed Dec 16 2026
+SW-HQ1# show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Et0/2(P)    
+SW-HQ1# show interfaces trunk
+Port        Mode             Encapsulation  Status        Native vlan
+Et0/0       on               802.1q         trunking      999
+Et0/1       on               802.1q         trunking      999
+Po1         on               802.1q         trunking      999
+
+Port        Vlans allowed on trunk
+Et0/0       10,20,99,130,140,150,230,240,250
+Et0/1       10,20,99,130,140,150,230,240,250
+Po1         10,20,99,130,140,150,230,240,250
+
+Port        Vlans allowed and active in management domain
+Et0/0       10,20,99,130,140,150,230,240,250
+Et0/1       10,20,99,130,140,150,230,240,250
+Po1         10,20,99,130,140,150,230,240,250
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Et0/0       10,20,99,130,140,150,230,240,250
+Et0/1       10,20,99,130,140,150,230,240,250
+Po1         10,20,99,130,140,150,230,240,250
+SW-HQ1# show spanning-tree vlan 10
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24586
+             Address     aabb.cc00.b000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24586  (priority 24576 sys-id-ext 10)
+             Address     aabb.cc00.b000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/0               Desg FWD 100       128.1    Shr 
+Et0/1               Desg FWD 100       128.2    Shr 
+Et0/3               Desg FWD 100       128.4    Shr Edge 
+Po1                 Desg FWD 100       128.65   Shr 
+SW-HQ1# show spanning-tree vlan 230
+VLAN0230
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32998
+             Address     aabb.cc00.b000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32998  (priority 32768 sys-id-ext 230)
+             Address     aabb.cc00.b000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/0               Desg FWD 100       128.1    Shr 
+Et0/1               Desg FWD 100       128.2    Shr 
+Po1                 Desg FWD 100       128.65   Shr 
+SW-HQ1# show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone, 
+                  D - Remote, C - CVTA, M - Two-port Mac Relay 
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+SW-HQ2           Eth 0/2           159             R S I  Linux Uni Eth 0/2
+CORE-HQ1.meridian.local
+                 Eth 0/0           163              R B   Linux Uni Eth 0/2
+
+==============================================================================
+[t672_s15_after_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S15 · после возврата · show ip interface brief | include Ethernet0/1|Ethernet0/2; show ip ospf neighbor | include FULL|DOWN; show standby brief  +2
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:35:12 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:35:14.552 UTC Wed Dec 16 2026
+CORE-HQ1# show ip interface brief | include Ethernet0/1|Ethernet0/2
+Ethernet0/1                10.255.0.9      YES NVRAM  up                    up      
+Ethernet0/2                unassigned      YES NVRAM  up                    up      
+Ethernet0/2.10             10.1.10.2       YES NVRAM  up                    up      
+Ethernet0/2.20             10.1.20.2       YES NVRAM  up                    up      
+Ethernet0/2.99             10.1.99.2       YES NVRAM  up                    up      
+Ethernet0/2.130            10.1.130.130    YES manual up                    up      
+Ethernet0/2.140            10.1.140.130    YES manual up                    up      
+Ethernet0/2.150            10.1.150.130    YES manual up                    up      
+Ethernet0/2.230            10.5.230.131    YES manual up                    up      
+Ethernet0/2.240            10.5.240.131    YES manual up                    up      
+Ethernet0/2.250            10.5.250.131    YES manual up                    up      
+CORE-HQ1# show ip ospf neighbor | include FULL|DOWN
+10.255.255.4      0   FULL/  -        00:00:36    10.5.240.130    Ethernet0/2.240
+10.255.255.4      0   FULL/  -        00:00:31    10.5.230.130    Ethernet0/2.230
+10.255.255.4      0   FULL/  -        00:00:36    10.1.140.131    Ethernet0/2.140
+10.255.255.4      0   FULL/  -        00:00:34    10.1.130.131    Ethernet0/2.130
+10.255.255.4      0   FULL/  -        00:00:35    10.1.99.3       Ethernet0/2.99
+10.255.255.4      0   FULL/  -        00:00:38    10.1.20.3       Ethernet0/2.20
+10.255.255.4      0   FULL/  -        00:00:36    10.1.10.3       Ethernet0/2.10
+10.255.255.4      0   FULL/  -        00:00:34    10.255.0.10     Ethernet0/1
+10.255.255.1      0   FULL/  -        00:00:35    10.255.0.1      Ethernet0/0
+CORE-HQ1# show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/2.10    10   110 P Active  local           10.1.10.3       10.1.10.1
+Et0/2.10    110  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:6E
+Et0/2.20    20   100   Standby 10.1.20.3       local           10.1.20.1
+Et0/2.20    120  100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:78
+Et0/2.99    99   110 P Active  local           10.1.99.3       10.1.99.1
+Et0/2.99    199  110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:C7
+Et0/2.130   130  110 P Active  local           10.1.130.131    10.1.130.129
+Et0/2.130   1130 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:46A
+Et0/2.140   140  110 P Active  local           10.1.140.131    10.1.140.129
+Et0/2.140   1140 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:474
+Et0/2.150   150  110 P Active  local           10.1.150.131    10.1.150.129
+Et0/2.150   1150 110 P Active  local           FE80::A8BB:CCFF:FE00:A020
+                                                               FE80::5:73FF:FEA0:47E
+Et0/2.230   230  100   Standby 10.5.230.130    local           10.5.230.129
+Et0/2.230   1230 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4CE
+Et0/2.240   240  100   Standby 10.5.240.130    local           10.5.240.129
+Et0/2.240   1240 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4D8
+Et0/2.250   250  100   Standby 10.5.250.130    local           10.5.250.129
+Et0/2.250   1250 100   Standby FE80::A8BB:CCFF:FE00:A020
+                                               local           FE80::5:73FF:FEA0:4E2
+CORE-HQ1# show ip route 10.5.230.10
+Routing entry for 10.5.230.10/32
+  Known via "ospf 1", distance 110, metric 11, type intra area
+  Last update from 10.1.130.131 on Ethernet0/2.130, 00:10:31 ago
+  Routing Descriptor Blocks:
+    10.1.130.131, from 10.255.255.4, 00:10:31 ago, via Ethernet0/2.130
+      Route metric is 11, traffic share count is 1
+  * 10.1.99.3, from 10.255.255.4, 15:28:56 ago, via Ethernet0/2.99
+      Route metric is 11, traffic share count is 1
+    10.1.20.3, from 10.255.255.4, 15:28:56 ago, via Ethernet0/2.20
+      Route metric is 11, traffic share count is 1
+    10.1.10.3, from 10.255.255.4, 15:28:56 ago, via Ethernet0/2.10
+      Route metric is 11, traffic share count is 1
+CORE-HQ1# show ip cef 10.5.230.10
+10.5.230.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+
+==============================================================================
+[t672_s15_after_PC-E1_raw.log]
+узел PC-E1 · сценарий S15 · после возврата · ping 10.3.10.1; ping 10.5.230.10 -c 5 -w 1000; ping 10.1.140.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-16 14:35:14 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 10.3.10.1
+84 bytes from 10.3.10.1 icmp_seq=1 ttl=255 time=0.188 ms
+84 bytes from 10.3.10.1 icmp_seq=2 ttl=255 time=0.222 ms
+84 bytes from 10.3.10.1 icmp_seq=3 ttl=255 time=0.300 ms
+84 bytes from 10.3.10.1 icmp_seq=4 ttl=255 time=0.315 ms
+84 bytes from 10.3.10.1 icmp_seq=5 ttl=255 time=0.206 ms
+PC-E1> ping 10.5.230.10 -c 5 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.162 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=5.380 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.358 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.296 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.315 ms
+PC-E1> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.021 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.187 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.005 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=0.840 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.125 ms
+
+==============================================================================
+[t672_s15_after_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий S15 · после возврата · ping 10.1.10.1; ping 10.5.230.10 -c 5 -w 1000; ping 10.5.250.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-16 14:35:14 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 10.1.10.1
+84 bytes from 10.1.10.1 icmp_seq=1 ttl=255 time=0.303 ms
+84 bytes from 10.1.10.1 icmp_seq=2 ttl=255 time=0.365 ms
+84 bytes from 10.1.10.1 icmp_seq=3 ttl=255 time=0.342 ms
+84 bytes from 10.1.10.1 icmp_seq=4 ttl=255 time=0.360 ms
+84 bytes from 10.1.10.1 icmp_seq=5 ttl=255 time=0.328 ms
+PC-HQ1> ping 10.5.230.10 -c 5 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=255 time=0.687 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=255 time=0.629 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=255 time=0.855 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=255 time=0.641 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=255 time=0.751 ms
+PC-HQ1> ping 10.5.250.10 -c 5 -w 1000
+84 bytes from 10.5.250.10 icmp_seq=1 ttl=255 time=0.820 ms
+84 bytes from 10.5.250.10 icmp_seq=2 ttl=255 time=0.964 ms
+84 bytes from 10.5.250.10 icmp_seq=3 ttl=255 time=0.810 ms
+84 bytes from 10.5.250.10 icmp_seq=4 ttl=255 time=0.847 ms
+84 bytes from 10.5.250.10 icmp_seq=5 ttl=255 time=0.716 ms
+
+==============================================================================
+[t672_s15_after_PC-HQ2_raw.log]
+узел PC-HQ2 · сценарий S15 · после возврата · ping 10.1.20.1; ping 10.1.140.10 -c 5 -w 1000; ping 10.1.150.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-HQ2 | VPCS | хост-время 2026-12-16 14:35:14 MSK
+------------------------------------------------------------------------------
+PC-HQ2> ping 10.1.20.1
+84 bytes from 10.1.20.1 icmp_seq=1 ttl=255 time=0.348 ms
+84 bytes from 10.1.20.1 icmp_seq=2 ttl=255 time=0.495 ms
+84 bytes from 10.1.20.1 icmp_seq=3 ttl=255 time=0.454 ms
+84 bytes from 10.1.20.1 icmp_seq=4 ttl=255 time=0.607 ms
+84 bytes from 10.1.20.1 icmp_seq=5 ttl=255 time=0.752 ms
+PC-HQ2> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=255 time=0.882 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=255 time=0.721 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=255 time=1.022 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=255 time=0.830 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=255 time=0.826 ms
+PC-HQ2> ping 10.1.150.10 -c 5 -w 1000
+84 bytes from 10.1.150.10 icmp_seq=1 ttl=255 time=0.683 ms
+84 bytes from 10.1.150.10 icmp_seq=2 ttl=255 time=0.635 ms
+84 bytes from 10.1.150.10 icmp_seq=3 ttl=255 time=0.719 ms
+84 bytes from 10.1.150.10 icmp_seq=4 ttl=255 time=0.663 ms
+84 bytes from 10.1.150.10 icmp_seq=5 ttl=255 time=0.786 ms
+
+==============================================================================
+[t672_s15_after_PC-N1_raw.log]
+узел PC-N1 · сценарий S15 · после возврата · ping 10.2.10.1; ping 10.1.140.10 -c 5 -w 1000; ping 10.5.230.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-16 14:35:14 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.377 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.470 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.513 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.438 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.425 ms
+PC-N1> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.039 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.049 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=3.462 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=1.126 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.150 ms
+PC-N1> ping 10.5.230.10 -c 5 -w 1000
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=252 time=1.409 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=252 time=1.592 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=252 time=1.627 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=252 time=1.366 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=252 time=1.473 ms
+
+==============================================================================
+[t672_s15_after_PC-S1_raw.log]
+узел PC-S1 · сценарий S15 · после возврата · ping 10.4.10.1; ping 10.5.240.10 -c 5 -w 1000; ping 10.1.140.10 -c 5 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-16 14:35:14 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 10.4.10.1
+84 bytes from 10.4.10.1 icmp_seq=1 ttl=255 time=0.204 ms
+84 bytes from 10.4.10.1 icmp_seq=2 ttl=255 time=0.229 ms
+84 bytes from 10.4.10.1 icmp_seq=3 ttl=255 time=0.198 ms
+84 bytes from 10.4.10.1 icmp_seq=4 ttl=255 time=0.250 ms
+84 bytes from 10.4.10.1 icmp_seq=5 ttl=255 time=0.237 ms
+PC-S1> ping 10.5.240.10 -c 5 -w 1000
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=252 time=1.304 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=252 time=1.384 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=252 time=1.391 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=252 time=1.185 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=252 time=5.619 ms
+PC-S1> ping 10.1.140.10 -c 5 -w 1000
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.009 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.253 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.181 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=0.852 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=0.885 ms
+
+==============================================================================
+[t678_fiberback_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S15 · замер · show ip interface brief | include Ethernet0/1; show ip route | include Ethernet0/1; show ip cef 10.5.230.10  +2
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:43:15 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:43:17.914 UTC Wed Dec 16 2026
+CORE-HQ1# show ip interface brief | include Ethernet0/1
+Ethernet0/1                10.255.0.9      YES NVRAM  up                    up      
+CORE-HQ1# show ip route | include Ethernet0/1
+C        10.255.0.8/30 is directly connected, Ethernet0/1
+L        10.255.0.9/32 is directly connected, Ethernet0/1
+CORE-HQ1# show ip cef 10.5.230.10
+10.5.230.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+CORE-HQ1# show ip cef 10.5.240.10
+10.5.240.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+CORE-HQ1# show ip ospf neighbor | include 10.255.0.10
+10.255.255.4      0   FULL/  -        00:00:37    10.255.0.10     Ethernet0/1
+
+==============================================================================
+[t678_fiberbase_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S15 · замер · show ip interface brief | include Ethernet0/1; show ip route | include Ethernet0/1; show ip cef 10.5.230.10  +2
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:42:09 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:42:11.395 UTC Wed Dec 16 2026
+CORE-HQ1# show ip interface brief | include Ethernet0/1
+Ethernet0/1                10.255.0.9      YES NVRAM  up                    up      
+CORE-HQ1# show ip route | include Ethernet0/1
+C        10.255.0.8/30 is directly connected, Ethernet0/1
+L        10.255.0.9/32 is directly connected, Ethernet0/1
+CORE-HQ1# show ip cef 10.5.230.10
+10.5.230.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+CORE-HQ1# show ip cef 10.5.240.10
+10.5.240.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+CORE-HQ1# show ip ospf neighbor | include 10.255.0.10
+10.255.255.4      0   FULL/  -        00:00:38    10.255.0.10     Ethernet0/1
+### CORE-HQ1 | конфиг | 2026-12-16 14:42:09 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/1
+   shutdown
+
+==============================================================================
+[t678_fiberwin_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S15 · замер · show ip interface brief | include Ethernet0/1; show ip route | include Ethernet0/1; show ip cef 10.5.230.10  +2
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:42:55 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:42:57.263 UTC Wed Dec 16 2026
+CORE-HQ1# show ip interface brief | include Ethernet0/1
+Ethernet0/1                10.255.0.9      YES NVRAM  administratively down down    
+CORE-HQ1# show ip route | include Ethernet0/1
+
+CORE-HQ1# show ip cef 10.5.230.10
+10.5.230.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+CORE-HQ1# show ip cef 10.5.240.10
+10.5.240.10/32
+  nexthop 10.1.10.3 Ethernet0/2.10
+  nexthop 10.1.20.3 Ethernet0/2.20
+  nexthop 10.1.99.3 Ethernet0/2.99
+  nexthop 10.1.130.131 Ethernet0/2.130
+CORE-HQ1# show ip ospf neighbor | include 10.255.0.10
+
+### CORE-HQ1 | конфиг | 2026-12-16 14:42:55 MSK
+terminal length 0
+  interface Ethernet0/1
+    -> configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+   no shutdown
+    -> interface Ethernet0/1
+ no shutdown

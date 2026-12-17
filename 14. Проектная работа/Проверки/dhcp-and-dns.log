@@ -1,0 +1,321 @@
+# dhcp-and-dns.log
+
+DHCP и DNS: пулы на ядрах и филиальных граничных маршрутизаторах, живой лизинг станции, разрешение имени.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t424_dns_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий DHCP и DNS · замер · ping core-hq1.meridian.local repeat 1 timeout 1
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-15 19:34:53 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# ping core-hq1.meridian.local repeat 1 timeout 1
+Translating "core-hq1.meridian.local"...domain server (10.255.255.1) (10.255.255.2)
+
+Translating "core-hq1.meridian.local"...domain server (10.255.255.1) [OK]
+
+Type escape sequence to abort.
+Sending 1, 100-byte ICMP Echos to 10.255.255.3, timeout is 1 seconds:
+!
+Success rate is 100 percent (1/1), round-trip min/avg/max = 4/4/4 ms
+
+==============================================================================
+[t424_dns_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий DHCP и DNS · замер · ping core-hq1.meridian.local repeat 1 timeout 1
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 19:34:54 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# ping core-hq1.meridian.local repeat 1 timeout 1
+Translating "core-hq1.meridian.local"...domain server (10.255.255.1) (10.255.255.2)
+
+Translating "core-hq1.meridian.local"...domain server (10.255.255.1) [OK]
+
+Type escape sequence to abort.
+Sending 1, 100-byte ICMP Echos to 10.255.255.3, timeout is 1 seconds:
+!
+Success rate is 100 percent (1/1), round-trip min/avg/max = 4/4/4 ms
+
+==============================================================================
+[t424_dns_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий DHCP и DNS · замер · ping core-hq1.meridian.local repeat 1 timeout 1
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 19:34:53 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# ping core-hq1.meridian.local repeat 1 timeout 1
+Translating "core-hq1.meridian.local"...domain server (10.255.255.1) (10.255.255.2)
+
+Translating "core-hq1.meridian.local"...domain server (10.255.255.1) [OK]
+
+Type escape sequence to abort.
+Sending 1, 100-byte ICMP Echos to 10.255.255.3, timeout is 1 seconds:
+!
+Success rate is 100 percent (1/1), round-trip min/avg/max = 5/5/5 ms
+
+==============================================================================
+[t660_dhcpfix_pre_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий DHCP и DNS · до отказа · show ip dhcp pool
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:19:51 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:19:53.489 UTC Wed Dec 16 2026
+CORE-HQ1# show ip dhcp pool
+Pool HQ-VLAN10-PRI :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 254
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.1.10.1            10.1.10.1        - 10.1.10.254       0
+
+Pool HQ-VLAN20-PRI :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 254
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.1.20.15           10.1.20.1        - 10.1.20.254       0
+
+==============================================================================
+[t660_dhcpfix_pre_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий DHCP и DNS · до отказа · show ip dhcp pool
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-16 14:19:50 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+11:19:52.793 UTC Wed Dec 16 2026
+EDGE-N1# show ip dhcp pool
+Pool NORTH-VLAN10 :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 254
+ Leased addresses               : 1
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.2.10.13           10.2.10.1        - 10.2.10.254       1
+
+Pool SRV-N :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 126
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.2.20.129          10.2.20.129      - 10.2.20.254       0
+
+Pool PRINT-N :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 126
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.2.30.129          10.2.30.129      - 10.2.30.254       0
+
+==============================================================================
+[t660_dhcpfix_post_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий DHCP и DNS · после возврата · show ip dhcp pool; show run | section ip dhcp
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 14:19:56 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+11:19:58.674 UTC Wed Dec 16 2026
+CORE-HQ1# show ip dhcp pool
+Pool HQ-VLAN10-PRI :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 254
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.1.10.1            10.1.10.1        - 10.1.10.254       0
+
+Pool HQ-VLAN20-PRI :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 254
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.1.20.15           10.1.20.1        - 10.1.20.254       0
+CORE-HQ1# show run | section ip dhcp
+ip dhcp excluded-address 10.1.10.1 10.1.10.11
+ip dhcp excluded-address 10.1.20.1 10.1.20.11
+ip dhcp excluded-address 10.1.10.100 10.1.10.254
+ip dhcp excluded-address 10.1.20.100 10.1.20.254
+ip dhcp pool HQ-VLAN10-PRI
+ network 10.1.10.0 255.255.255.0
+ default-router 10.1.10.1 
+ dns-server 10.255.255.1 10.255.255.2 
+ domain-name meridian.local
+ip dhcp pool HQ-VLAN20-PRI
+ network 10.1.20.0 255.255.255.0
+ default-router 10.1.20.1 
+ dns-server 10.255.255.1 10.255.255.2 
+ domain-name meridian.local
+
+==============================================================================
+[t660_dhcpfix_post_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий DHCP и DNS · после возврата · show ip dhcp pool; show run | section ip dhcp
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-16 14:19:55 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+11:19:57.671 UTC Wed Dec 16 2026
+EDGE-N1# show ip dhcp pool
+Pool NORTH-VLAN10 :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 254
+ Leased addresses               : 1
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.2.10.13           10.2.10.1        - 10.2.10.254       1
+
+Pool SRV-N :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 126
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.2.20.129          10.2.20.129      - 10.2.20.254       0
+
+Pool PRINT-N :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0 
+ Total addresses                : 126
+ Leased addresses               : 0
+ Pending event                  : none
+ 1 subnet is currently in the pool :
+ Current index        IP address range                    Leased addresses
+ 10.2.30.129          10.2.30.129      - 10.2.30.254       0
+EDGE-N1# show run | section ip dhcp
+ip dhcp excluded-address 10.2.10.1 10.2.10.11
+ip dhcp excluded-address 10.2.10.100 10.2.10.254
+ip dhcp excluded-address 10.2.20.1 10.2.20.19
+ip dhcp excluded-address 10.2.30.1 10.2.30.19
+ip dhcp excluded-address 10.2.20.129 10.2.20.135
+ip dhcp excluded-address 10.2.20.200 10.2.20.254
+ip dhcp excluded-address 10.2.30.129 10.2.30.135
+ip dhcp excluded-address 10.2.30.200 10.2.30.254
+ip dhcp pool NORTH-VLAN10
+ network 10.2.10.0 255.255.255.0
+ default-router 10.2.10.1 
+ dns-server 10.255.255.1 10.255.255.2 
+ domain-name meridian.local
+ip dhcp pool SRV-N
+ network 10.2.20.128 255.255.255.128
+ default-router 10.2.20.129 
+ dns-server 10.255.255.1 10.255.255.2 
+ domain-name meridian.local
+ip dhcp pool PRINT-N
+ network 10.2.30.128 255.255.255.128
+ default-router 10.2.30.129 
+ dns-server 10.255.255.1 10.255.255.2 
+ domain-name meridian.local
+
+==============================================================================
+[t664_dhcplease2_after_PC-N1_raw.log]
+узел PC-N1 · сценарий DHCP и DNS · после возврата · ip 10.2.10.12 255.255.255.0 10.2.10.1; show ip; ping 10.2.10.1  +1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-16 14:23:09 MSK
+------------------------------------------------------------------------------
+PC-N1> ip 10.2.10.12 255.255.255.0 10.2.10.1
+Checking for duplicate address...
+PC-N1> show ip
+NAME        : VPCS[1]
+IP/MASK     : 10.2.10.12/24
+GATEWAY     : 10.2.10.1
+DNS         : 10.255.255.1  10.255.255.2
+DHCP SERVER : 10.2.20.129
+DHCP LEASE  : 86394, 86400/43200/75600
+DOMAIN NAME : meridian.local
+MAC         : 00:50:79:66:68:11
+LPORT       : 20000
+RHOST:PORT  : 127.0.0.1:30000
+MTU         : 1500
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.258 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.491 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.524 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.441 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.552 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=253 time=1.242 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=253 time=1.025 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=253 time=1.181 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=253 time=1.413 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=253 time=1.358 ms
+
+==============================================================================
+[t664_dhcplease2_lease_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий DHCP и DNS · замер · show ip dhcp binding; show run | section ip dhcp excluded
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-16 14:23:08 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+11:23:10.412 UTC Wed Dec 16 2026
+EDGE-N1# show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address          Client-ID/	 	    Lease expiration        Type
+		    Hardware address/
+		    User name
+10.2.10.12          0100.5079.6668.11       Dec 16 2026 08:50 PM    Automatic
+10.2.20.136         0100.5079.6668.11       Dec 17 2026 11:23 AM    Automatic
+EDGE-N1# show run | section ip dhcp excluded
+ip dhcp excluded-address 10.2.10.1 10.2.10.11
+ip dhcp excluded-address 10.2.10.100 10.2.10.254
+ip dhcp excluded-address 10.2.20.1 10.2.20.19
+ip dhcp excluded-address 10.2.30.1 10.2.30.19
+ip dhcp excluded-address 10.2.20.129 10.2.20.135
+ip dhcp excluded-address 10.2.20.200 10.2.20.254
+ip dhcp excluded-address 10.2.30.129 10.2.30.135
+ip dhcp excluded-address 10.2.30.200 10.2.30.254
+
+==============================================================================
+[t664_dhcplease2_lease_PC-N1_raw.log]
+узел PC-N1 · сценарий DHCP и DNS · замер · show ip
+исходный заголовок снимка: узел PC-N1 | хост-время 2026-12-16 14:23:07 MSK | prompt=VPCS>
+------------------------------------------------------------------------------
+PC-N1# show ip
+show ip
+
+
+
+NAME        : VPCS[1]
+
+IP/MASK     : 10.2.20.136/25
+
+GATEWAY     : 10.2.20.129
+
+DNS         : 10.255.255.1  10.255.255.2
+
+DHCP SERVER : 10.2.20.129
+
+DHCP LEASE  : 86400, 86400/43200/75600
+
+DOMAIN NAME : meridian.local
+
+MAC         : 00:50:79:66:68:11
+
+LPORT       : 20000
+
+RHOST:PORT  : 127.0.0.1:30000
+
+MTU         : 1500
+
+
+
+
+VPCS> 

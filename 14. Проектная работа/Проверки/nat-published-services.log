@@ -1,0 +1,1110 @@
+# nat-published-services.log
+
+NAT: публикация сайта и почты, PAT-пулы, пути провайдеров к нашему /28, счётчики ACL.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t480_southweb_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий NAT · замер · show ip route 198.51.100.178; show ip nat translations | include 198.51.100.129; show policy-map type inspect zone-pair | include Zone-pair|Drop
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 20:27:00 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show ip route 198.51.100.178
+Routing entry for 198.51.100.176/28
+  Known via "bgp 65000", distance 20, metric 0
+  Tag 64601, type external
+  Last update from 198.51.100.2 00:03:38 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.2, from 198.51.100.2, 00:03:38 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 3
+      Route tag 64601
+      MPLS label: none
+EDGE-HQ1# show ip nat translations | include 198.51.100.129
+icmp 198.51.100.129:21368 10.1.150.10:21368 198.51.100.179:21368 198.51.100.179:21368
+icmp 198.51.100.129:21880 10.1.150.10:21880 198.51.100.179:21880 198.51.100.179:21880
+icmp 198.51.100.129:22392 10.1.150.10:22392 198.51.100.179:22392 198.51.100.179:22392
+icmp 198.51.100.129:22904 10.1.150.10:22904 198.51.100.179:22904 198.51.100.179:22904
+icmp 198.51.100.129:23416 10.1.150.10:23416 198.51.100.179:23416 198.51.100.179:23416
+--- 198.51.100.129     10.1.150.10        ---                ---
+EDGE-HQ1# show policy-map type inspect zone-pair | include Zone-pair|Drop
+  Zone-pair: IN-OUT 
+  Zone-pair: OUT-IN 
+      Drop
+  Zone-pair: IN-DMV 
+  Zone-pair: DMV-IN 
+  Zone-pair: DMV-OUT 
+  Zone-pair: OUT-DMV 
+
+==============================================================================
+[t480_southweb_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий NAT · замер · show ip route 198.51.100.178; show ip nat translations | include 198.51.100.129; show policy-map type inspect zone-pair | include Zone-pair|Drop
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 20:27:00 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show ip route 198.51.100.178
+Routing entry for 198.51.100.176/28
+  Known via "bgp 65000", distance 200, metric 0
+  Tag 64601, type internal
+  Last update from 10.255.255.1 00:03:39 ago
+  Routing Descriptor Blocks:
+  * 10.255.255.1, from 10.255.255.1, 00:03:39 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 3
+      Route tag 64601
+      MPLS label: none
+EDGE-HQ2# show ip nat translations | include 198.51.100.129
+icmp 198.51.100.129:21368 10.1.150.10:21368 198.51.100.179:21368 198.51.100.179:21368
+icmp 198.51.100.129:21880 10.1.150.10:21880 198.51.100.179:21880 198.51.100.179:21880
+icmp 198.51.100.129:22392 10.1.150.10:22392 198.51.100.179:22392 198.51.100.179:22392
+icmp 198.51.100.129:22904 10.1.150.10:22904 198.51.100.179:22904 198.51.100.179:22904
+icmp 198.51.100.129:23416 10.1.150.10:23416 198.51.100.179:23416 198.51.100.179:23416
+--- 198.51.100.129     10.1.150.10        ---                ---
+EDGE-HQ2# show policy-map type inspect zone-pair | include Zone-pair|Drop
+  Zone-pair: IN-OUT 
+  Zone-pair: OUT-IN 
+      Drop
+  Zone-pair: IN-DMV 
+  Zone-pair: DMV-IN 
+  Zone-pair: DMV-OUT 
+  Zone-pair: OUT-DMV 
+
+==============================================================================
+[t480_southweb_PC-S1_raw.log]
+узел PC-S1 · сценарий NAT · замер · ping 198.51.100.129 -c 5 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 20:26:40 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.129 -c 5 -w 1000
+198.51.100.129 icmp_seq=1 timeout
+198.51.100.129 icmp_seq=2 timeout
+198.51.100.129 icmp_seq=3 timeout
+198.51.100.129 icmp_seq=4 timeout
+198.51.100.129 icmp_seq=5 timeout
+
+==============================================================================
+[t496_e1pub_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий NAT · замер · show running-config | include ip nat|ip route 198|prefix-list MY-AGG|prefix-list GN-IN; show ip bgp summary | begin Neighbor; show ip bgp neighbors 198.51.100.34 advertised-routes
+исходный заголовок снимка: EDGE-E1 | конфиг | 2026-12-15 20:52:39 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  configure terminal
+    ->                         ^
+% Invalid input detected at '^' marker.
+  ip route 198.51.100.192 255.255.255.240 Null0 name PUB-BRANCH
+  ip prefix-list MY-AGG seq 20 permit 198.51.100.192/28
+  ip prefix-list GN-IN seq 5 deny 0.0.0.0/0
+  ip prefix-list GN-IN seq 15 permit 198.51.100.0/24 le 30
+  route-map TO-GN permit 10
+   match ip address prefix-list MY-AGG
+  route-map TO-GN deny 20
+  ip nat pool E1-PAT 198.51.100.194 198.51.100.206 netmask 255.255.255.240
+  no ip nat inside source route-map NAT-PRIM interface Ethernet0/0 overload
+  ip nat inside source route-map NAT-PRIM pool E1-PAT overload
+  no ip nat inside source route-map NAT-BAK interface Ethernet0/2 overload
+  ip nat inside source route-map NAT-BAK pool E1-PAT overload
+  router bgp 65000
+   neighbor 198.51.100.34 remote-as 64603
+   neighbor 198.51.100.34 local-as 65004 no-prepend replace-as
+   neighbor 198.51.100.34 description GLOBALNET-backup-announce-only
+   neighbor 198.51.100.34 timers 3 9
+    -> % Warning: A hold time of less than 20 seconds increases
+  the chances of peer flapping
+   address-family ipv4
+    network 198.51.100.192 mask 255.255.255.240
+    neighbor 198.51.100.34 activate
+    neighbor 198.51.100.34 prefix-list GN-IN in
+    neighbor 198.51.100.34 route-map TO-GN out
+    neighbor 198.51.100.34 maximum-prefix 20
+  end
+Translating "end"...domain server (10.255.255.1) (10.255.255.2)
+ (10.255.255.1) (10.255.255.2)
+Translating "end"...domain server (10.255.255.1) (10.255.255.2)
+
+Translating "end"...domain server (10.255.255.1) (10.255.255.2)
+
+% Bad IP address or host name
+% Unknown command or computer name, or unable to find computer address
+### узел EDGE-E1 | хост-время 2026-12-15 20:52:41 MSK | prompt=EDGE-E1#
+EDGE-E1# show running-config | include ip nat|ip route 198|prefix-list MY-AGG|prefix-list GN-IN
+ ip nat outside
+ ip nat inside
+ ip nat outside
+  neighbor 198.51.100.34 prefix-list GN-IN in
+ip nat pool E1-PAT 198.51.100.194 198.51.100.206 netmask 255.255.255.240
+ip nat inside source route-map NAT-BAK pool E1-PAT overload
+ip nat inside source route-map NAT-PRIM pool E1-PAT overload
+ip route 198.51.100.8 255.255.255.252 198.51.100.34
+ip route 198.51.100.12 255.255.255.252 198.51.100.34
+ip route 198.51.100.28 255.255.255.252 198.51.100.34
+ip route 198.51.100.36 255.255.255.252 198.51.100.34
+ip route 198.51.100.192 255.255.255.240 Null0 name PUB-BRANCH
+ip prefix-list GN-IN seq 5 deny 0.0.0.0/0
+ip prefix-list GN-IN seq 15 permit 198.51.100.0/24 le 30
+ip prefix-list MY-AGG seq 5 permit 10.3.0.0/16
+ip prefix-list MY-AGG seq 20 permit 198.51.100.192/28
+ipv6 prefix-list MY-AGG6 seq 5 permit FD00:3::/32
+ match ipv6 address prefix-list MY-AGG6
+ match ip address prefix-list MY-AGG
+ match ip address prefix-list MY-AGG
+EDGE-E1# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.22   4        64601   28582   28516      104    0    0 1d00h           7
+198.51.100.34   4        64603       0       0        1    0    0 never    Idle
+EDGE-E1# show ip bgp neighbors 198.51.100.34 advertised-routes
+Total number of prefixes 0 
+
+==============================================================================
+[t496_e1pub_GN-1_raw.log]
+узел GN-1 · сценарий NAT · замер · снимок без эха команд
+исходный заголовок снимка: GN-1 | конфиг | 2026-12-15 20:52:38 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  configure terminal
+    ->                      ^
+% Invalid input detected at '^' marker.
+  router bgp 64603
+  neighbor 198.51.100.33 remote-as 65004
+  neighbor 198.51.100.33 description branch-backup-announce-only
+  neighbor 198.51.100.33 timers 3 9
+    -> % Warning: A hold time of less than 20 seconds increases
+  the chances of peer flapping
+   address-family ipv4
+   neighbor 198.51.100.33 activate
+   neighbor 198.51.100.33 maximum-prefix 20
+  end
+Translating "end"
+
+Translating "end"
+
+Translating "end"
+
+% Bad IP address or host name
+% Unknown command or computer name, or unable to find computer address
+
+==============================================================================
+[t518_e1adv_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий NAT · замер · show ip bgp neighbors 198.51.100.34 advertised-routes; 10.3.0.0/16      0.0.0.0                       100  32768 i; show ip bgp neighbors 198.51.100.22 advertised-routes
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 20:55:37 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show ip bgp neighbors 198.51.100.34 advertised-routes
+BGP table version is 104, local router ID is 10.255.255.12
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ r>  10.3.0.0/16      0.0.0.0                       100  32768 i
+ *>  198.51.100.192/28
+                       0.0.0.0                  0         32768 i
+
+Total number of prefixes 2 
+EDGE-E1# show ip bgp neighbors 198.51.100.22 advertised-routes
+BGP table version is 104, local router ID is 10.255.255.12
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ r>  10.3.0.0/16      0.0.0.0                       100  32768 i
+ *>  198.51.100.192/28
+                       0.0.0.0                  0         32768 i
+
+Total number of prefixes 2 
+
+==============================================================================
+[t518_e1pat_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий NAT · замер · show ip nat translations | include 198.51.100.19|Total
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 20:56:20 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show ip nat translations | include 198.51.100.19|Total
+icmp 198.51.100.195:7295 10.3.10.12:7295  198.51.100.129:7295 198.51.100.129:7295
+icmp 198.51.100.195:7551 10.3.10.12:7551  198.51.100.129:7551 198.51.100.129:7551
+icmp 198.51.100.195:7807 10.3.10.12:7807  198.51.100.129:7807 198.51.100.129:7807
+icmp 198.51.100.195:8063 10.3.10.12:8063  198.51.100.129:8063 198.51.100.129:8063
+icmp 198.51.100.195:8319 10.3.10.12:8319  198.51.100.129:8319 198.51.100.129:8319
+icmp 198.51.100.195:10879 10.3.10.12:10879 198.51.100.145:10879 198.51.100.145:10879
+icmp 198.51.100.195:11135 10.3.10.12:11135 198.51.100.145:11135 198.51.100.145:11135
+icmp 198.51.100.195:11391 10.3.10.12:11391 198.51.100.145:11391 198.51.100.145:11391
+icmp 198.51.100.195:11647 10.3.10.12:11647 198.51.100.145:11647 198.51.100.145:11647
+icmp 198.51.100.195:11903 10.3.10.12:11903 198.51.100.145:11903 198.51.100.145:11903
+icmp 198.51.100.195:14719 10.3.10.12:14719 198.51.100.69:14719 198.51.100.69:14719
+icmp 198.51.100.195:14975 10.3.10.12:14975 198.51.100.69:14975 198.51.100.69:14975
+icmp 198.51.100.195:15231 10.3.10.12:15231 198.51.100.69:15231 198.51.100.69:15231
+icmp 198.51.100.195:15487 10.3.10.12:15487 198.51.100.69:15487 198.51.100.69:15487
+icmp 198.51.100.195:15743 10.3.10.12:15743 198.51.100.69:15743 198.51.100.69:15743
+
+==============================================================================
+[t518_e1pat_PC-E1_raw.log]
+узел PC-E1 · сценарий NAT · замер · ping 198.51.100.129 -c 5 -w 1000; ping 198.51.100.145 -c 5 -w 1000; ping 198.51.100.69 -c 5 -w 1000
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-15 20:55:37 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 198.51.100.129 -c 5 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=0.823 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=0.764 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.662 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.695 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.807 ms
+PC-E1> ping 198.51.100.145 -c 5 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.105 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.197 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.231 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=5.439 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.027 ms
+PC-E1> ping 198.51.100.69 -c 5 -w 1000
+84 bytes from 198.51.100.69 icmp_seq=1 ttl=254 time=0.579 ms
+84 bytes from 198.51.100.69 icmp_seq=2 ttl=254 time=0.612 ms
+84 bytes from 198.51.100.69 icmp_seq=3 ttl=254 time=0.638 ms
+84 bytes from 198.51.100.69 icmp_seq=4 ttl=254 time=0.666 ms
+84 bytes from 198.51.100.69 icmp_seq=5 ttl=254 time=0.513 ms
+
+==============================================================================
+[t524_or1pub_OR-1_raw.log]
+узел OR-1 · сценарий NAT · замер · show ip bgp | include 198.51.100.144|198.51.100.128|Network; show ip bgp 198.51.100.144/28
+исходный заголовок снимка: узел OR-1 | хост-время 2026-12-15 21:11:42 MSK | prompt=OR-1#
+------------------------------------------------------------------------------
+OR-1# show ip bgp | include 198.51.100.144|198.51.100.128|Network
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  198.51.100.128/28
+ *>  198.51.100.144/28
+OR-1# show ip bgp 198.51.100.144/28
+BGP routing table entry for 198.51.100.144/28, version 169
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1          2         
+  Refresh Epoch 1
+  65001
+    198.51.100.1 from 198.51.100.1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+
+==============================================================================
+[t534_asym_PC-E1_raw.log]
+узел PC-E1 · сценарий NAT · замер · ping 198.51.100.129 -c 5 -w 1000; ping 198.51.100.145 -c 5 -w 1000
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-15 21:41:42 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 198.51.100.129 -c 5 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=0.750 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=0.859 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.677 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.746 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.796 ms
+PC-E1> ping 198.51.100.145 -c 5 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.659 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.495 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=5.576 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.631 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=0.949 ms
+
+==============================================================================
+[t534_asym_PC-N1_raw.log]
+узел PC-N1 · сценарий NAT · замер · ping 198.51.100.129 -c 5 -w 1000; ping 198.51.100.145 -c 5 -w 1000
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 21:41:23 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 198.51.100.129 -c 5 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=1.009 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=0.921 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=1.011 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.783 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.812 ms
+PC-N1> ping 198.51.100.145 -c 5 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=2.599 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.270 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.425 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.383 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.262 ms
+
+==============================================================================
+[t534_asym_PC-S1_raw.log]
+узел PC-S1 · сценарий NAT · замер · ping 198.51.100.129 -c 5 -w 1000; ping 198.51.100.145 -c 5 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 21:41:04 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.129 -c 5 -w 1000
+198.51.100.129 icmp_seq=1 timeout
+198.51.100.129 icmp_seq=2 timeout
+198.51.100.129 icmp_seq=3 timeout
+198.51.100.129 icmp_seq=4 timeout
+PC-S1> ping 198.51.100.145 -c 5 -w 1000
+
+==============================================================================
+[t535_where_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий NAT · замер · show ip nat translations | include 198.51.100.12; show ip nat translations | include 198.51.100.14; show ip nat translations total  +2
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 21:42:40 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show ip nat translations | include 198.51.100.12
+icmp 198.51.100.129:10 10.1.150.10:10     198.51.100.2:10    198.51.100.2:10
+icmp 198.51.100.129:26 10.1.150.10:26     198.51.100.53:26   198.51.100.53:26
+icmp 198.51.100.129:59785 10.1.150.10:59785 198.51.100.195:59785 198.51.100.195:59785
+icmp 198.51.100.129:60041 10.1.150.10:60041 198.51.100.195:60041 198.51.100.195:60041
+icmp 198.51.100.129:60297 10.1.150.10:60297 198.51.100.195:60297 198.51.100.195:60297
+icmp 198.51.100.129:60553 10.1.150.10:60553 198.51.100.195:60553 198.51.100.195:60553
+icmp 198.51.100.129:60809 10.1.150.10:60809 198.51.100.195:60809 198.51.100.195:60809
+--- 198.51.100.129     10.1.150.10        ---                ---
+EDGE-HQ1# show ip nat translations | include 198.51.100.14
+icmp 198.51.100.145:11 10.5.250.10:11     198.51.100.2:11    198.51.100.2:11
+icmp 198.51.100.145:27 10.5.250.10:27     198.51.100.53:27   198.51.100.53:27
+icmp 198.51.100.145:8330 10.5.250.10:8330 198.51.100.179:8330 198.51.100.179:8330
+icmp 198.51.100.145:62089 10.5.250.10:62089 198.51.100.195:62089 198.51.100.195:62089
+icmp 198.51.100.145:62345 10.5.250.10:62345 198.51.100.195:62345 198.51.100.195:62345
+icmp 198.51.100.145:62601 10.5.250.10:62601 198.51.100.195:62601 198.51.100.195:62601
+icmp 198.51.100.145:62857 10.5.250.10:62857 198.51.100.195:62857 198.51.100.195:62857
+icmp 198.51.100.145:63369 10.5.250.10:63369 198.51.100.195:63369 198.51.100.195:63369
+--- 198.51.100.145     10.5.250.10        ---                ---
+EDGE-HQ1# show ip nat translations total
+                                   ^
+% Invalid input detected at '^' marker.
+EDGE-HQ1# show policy-map type inspect zone-pair | include zone-pair|drops|Dropped
+
+EDGE-HQ1# show ip route 10.4.0.0 | include routing entry|Last update from
+  Last update from 198.51.100.2 00:41:33 ago
+
+==============================================================================
+[t535_where_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий NAT · замер · show ip nat translations | include 198.51.100.12; show ip nat translations | include 198.51.100.14; show ip nat translations total  +2
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 21:42:40 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show ip nat translations | include 198.51.100.12
+--- 198.51.100.129     10.1.150.10        ---                ---
+EDGE-HQ2# show ip nat translations | include 198.51.100.14
+icmp 198.51.100.145:8330 10.5.250.10:8330 198.51.100.179:8330 198.51.100.179:8330
+icmp 198.51.100.145:8842 10.5.250.10:8842 198.51.100.179:8842 198.51.100.179:8842
+--- 198.51.100.145     10.5.250.10        ---                ---
+EDGE-HQ2# show ip nat translations total
+                                   ^
+% Invalid input detected at '^' marker.
+EDGE-HQ2# show policy-map type inspect zone-pair | include zone-pair|drops|Dropped
+
+EDGE-HQ2# show ip route 10.4.0.0 | include routing entry|Last update from
+  Last update from 10.255.254.13 on Tunnel0, 21:56:01 ago
+
+==============================================================================
+[t535_where_PC-S1_raw.log]
+узел PC-S1 · сценарий NAT · замер · ping 198.51.100.145 -c 25 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 21:42:37 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.145 -c 25 -w 1000
+198.51.100.145 icmp_seq=1 timeout
+198.51.100.145 icmp_seq=2 timeout
+198.51.100.145 icmp_seq=3 timeout
+198.51.100.145 icmp_seq=4 timeout
+
+==============================================================================
+[t553_win_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий NAT · окно отказа · show ip nat translations | include 198.51.100
+исходный заголовок снимка: узел EDGE-S1 | хост-время 2026-12-15 21:52:25 MSK | prompt=EDGE-S1#
+------------------------------------------------------------------------------
+EDGE-S1# show ip nat translations | include 198.51.100
+icmp 198.51.100.179:20108 10.4.10.11:20108 198.51.100.69:20108 198.51.100.69:20108
+icmp 198.51.100.179:20364 10.4.10.11:20364 198.51.100.69:20364 198.51.100.69:20364
+icmp 198.51.100.179:20620 10.4.10.11:20620 198.51.100.69:20620 198.51.100.69:20620
+icmp 198.51.100.179:20876 10.4.10.11:20876 198.51.100.69:20876 198.51.100.69:20876
+icmp 198.51.100.179:21132 10.4.10.11:21132 198.51.100.69:21132 198.51.100.69:21132
+icmp 198.51.100.179:22156 10.4.10.11:22156 198.51.100.129:22156 198.51.100.129:22156
+icmp 198.51.100.179:22668 10.4.10.11:22668 198.51.100.129:22668 198.51.100.129:22668
+icmp 198.51.100.179:23180 10.4.10.11:23180 198.51.100.129:23180 198.51.100.129:23180
+icmp 198.51.100.179:23692 10.4.10.11:23692 198.51.100.129:23692 198.51.100.129:23692
+icmp 198.51.100.179:24204 10.4.10.11:24204 198.51.100.129:24204 198.51.100.129:24204
+icmp 198.51.100.179:25740 10.4.10.11:25740 198.51.100.145:25740 198.51.100.145:25740
+icmp 198.51.100.179:26252 10.4.10.11:26252 198.51.100.145:26252 198.51.100.145:26252
+icmp 198.51.100.179:26764 10.4.10.11:26764 198.51.100.145:26764 198.51.100.145:26764
+icmp 198.51.100.179:27276 10.4.10.11:27276 198.51.100.145:27276 198.51.100.145:27276
+tcp 198.51.100.177:25  10.4.20.10:25      ---                ---
+
+==============================================================================
+[t553_win_PC-S1_raw.log]
+узел PC-S1 · сценарий NAT · окно отказа · ping 198.51.100.145 -c 25 -i 1000 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 21:52:17 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.145 -c 25 -i 1000 -w 1000
+198.51.100.145 icmp_seq=1 timeout
+198.51.100.145 icmp_seq=2 timeout
+198.51.100.145 icmp_seq=3 timeout
+198.51.100.145 icmp_seq=4 timeout
+198.51.100.145 icmp_seq=5 timeout
+198.51.100.145 icmp_seq=6 timeout
+198.51.100.145 icmp_seq=7 timeout
+198.51.100.145 icmp_seq=8 timeout
+198.51.100.145 icmp_seq=9 timeout
+198.51.100.145 icmp_seq=10 timeout
+198.51.100.145 icmp_seq=11 timeout
+198.51.100.145 icmp_seq=12 timeout
+198.51.100.145 icmp_seq=13 timeout
+198.51.100.145 icmp_seq=14 timeout
+198.51.100.145 icmp_seq=15 timeout
+198.51.100.145 icmp_seq=16 timeout
+198.51.100.145 icmp_seq=17 timeout
+198.51.100.145 icmp_seq=18 timeout
+198.51.100.145 icmp_seq=19 timeout
+198.51.100.145 icmp_seq=20 timeout
+
+==============================================================================
+[t562_cnt_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий NAT · счётчики в окне · show access-lists | include extended|icmp any any
+исходный заголовок снимка: EDGE-N1 | конфиг | 2026-12-15 21:58:36 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip access-list extended TMP-WE0
+   permit icmp any any
+   permit ip any any
+  ip access-list extended TMP-WE0O
+   permit icmp any any
+   permit ip any any
+  ip access-list extended TMP-WE2
+   permit icmp any any
+   permit ip any any
+  ip access-list extended TMP-WE2O
+   permit icmp any any
+   permit ip any any
+  interface Ethernet0/0
+   ip access-group TMP-WE0 in
+   ip access-group TMP-WE0O out
+  interface Ethernet0/2
+   ip access-group TMP-WE2 in
+   ip access-group TMP-WE2O out
+
+### узел EDGE-N1 | хост-время 2026-12-15 21:58:37 MSK | prompt=EDGE-N1#
+EDGE-N1# show access-lists | include extended|icmp any any
+    10 permit icmp any any
+    10 permit icmp any any
+    10 permit icmp any any
+    10 permit icmp any any
+### узел EDGE-N1 | хост-время 2026-12-15 21:58:47 MSK | prompt=EDGE-N1#
+EDGE-N1# show access-lists | include extended|icmp any any
+    10 permit icmp any any (6 matches)
+    10 permit icmp any any (6 matches)
+    10 permit icmp any any
+    10 permit icmp any any
+### EDGE-N1 | конфиг | 2026-12-15 21:58:47 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/0
+   no ip access-group TMP-WE0 in
+   no ip access-group TMP-WE0O out
+  interface Ethernet0/2
+   no ip access-group TMP-WE2 in
+   no ip access-group TMP-WE2O out
+  no ip access-list extended TMP-WE0
+  no ip access-list extended TMP-WE0O
+  no ip access-list extended TMP-WE2
+  no ip access-list extended TMP-WE2O
+
+==============================================================================
+[t562_cnt_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий NAT · счётчики в окне · show access-lists | include extended|icmp any any
+исходный заголовок снимка: EDGE-S1 | конфиг | 2026-12-15 21:58:19 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip access-list extended TMP-WE0
+   permit icmp any any
+   permit ip any any
+  ip access-list extended TMP-WE0O
+   permit icmp any any
+   permit ip any any
+  ip access-list extended TMP-WE2
+   permit icmp any any
+   permit ip any any
+  ip access-list extended TMP-WE2O
+   permit icmp any any
+   permit ip any any
+  interface Ethernet0/0
+   ip access-group TMP-WE0 in
+   ip access-group TMP-WE0O out
+  interface Ethernet0/2
+   ip access-group TMP-WE2 in
+   ip access-group TMP-WE2O out
+
+### узел EDGE-S1 | хост-время 2026-12-15 21:58:20 MSK | prompt=EDGE-S1#
+EDGE-S1# show access-lists | include extended|icmp any any
+    10 permit icmp any any
+    10 permit icmp any any
+    10 permit icmp any any
+    10 permit icmp any any
+### узел EDGE-S1 | хост-время 2026-12-15 21:58:36 MSK | prompt=EDGE-S1#
+EDGE-S1# show access-lists | include extended|icmp any any
+    10 permit icmp any any
+    10 permit icmp any any (6 matches)
+    10 permit icmp any any
+    10 permit icmp any any
+### EDGE-S1 | конфиг | 2026-12-15 21:58:36 MSK
+terminal length 0
+  interface Ethernet0/0
+    -> configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+   no ip access-group TMP-WE0 in
+    -> interface Ethernet0/0
+   no ip access-group TMP-WE0O out
+  interface Ethernet0/2
+    ->  no ip access-group TMP-WE0O out
+   no ip access-group TMP-WE2 in
+    -> interface Ethernet0/2
+   no ip access-group TMP-WE2O out
+  no ip access-list extended TMP-WE0
+  no ip access-list extended TMP-WE0O
+    -> no ip access-list extended TMP-WE0
+  no ip access-list extended TMP-WE2
+  no ip access-list extended TMP-WE2O
+
+==============================================================================
+[t562_cnt_PC-N1_raw.log]
+узел PC-N1 · сценарий NAT · счётчики в окне · ping 198.51.100.145 -c 6 -w 1000
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 21:58:37 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 198.51.100.145 -c 6 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.531 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.364 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.208 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.412 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.564 ms
+84 bytes from 198.51.100.145 icmp_seq=6 ttl=251 time=5.771 ms
+
+==============================================================================
+[t562_cnt_PC-S1_raw.log]
+узел PC-S1 · сценарий NAT · счётчики в окне · ping 198.51.100.145 -c 6 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 21:58:20 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.145 -c 6 -w 1000
+198.51.100.145 icmp_seq=1 timeout
+198.51.100.145 icmp_seq=2 timeout
+198.51.100.145 icmp_seq=3 timeout
+198.51.100.145 icmp_seq=4 timeout
+198.51.100.145 icmp_seq=5 timeout
+198.51.100.145 icmp_seq=6 timeout
+
+==============================================================================
+[t567_after_OR-1_raw.log]
+узел OR-1 · сценарий NAT · после возврата · ping 198.51.100.129 repeat 3; ping 198.51.100.145 repeat 3
+исходный заголовок снимка: узел OR-1 | хост-время 2026-12-15 22:03:38 MSK | prompt=OR-1#
+------------------------------------------------------------------------------
+OR-1# ping 198.51.100.129 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to 198.51.100.129, timeout is 2 seconds:
+!!!
+Success rate is 100 percent (3/3), round-trip min/avg/max = 1/1/1 ms
+OR-1# ping 198.51.100.145 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to 198.51.100.145, timeout is 2 seconds:
+!!!
+Success rate is 100 percent (3/3), round-trip min/avg/max = 1/1/1 ms
+
+==============================================================================
+[t567_after_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий NAT · после возврата · ping 198.51.100.129 -c 5 -w 1000; ping 198.51.100.145 -c 5 -w 1000
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-15 22:03:05 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 198.51.100.129 -c 5 -w 1000
+*10.255.0.1 icmp_seq=1 ttl=254 time=0.467 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=2 ttl=254 time=0.441 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=3 ttl=254 time=0.525 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=4 ttl=254 time=0.653 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=5 ttl=254 time=0.649 ms (ICMP type:3, code:1, Destination host unreachable)
+PC-HQ1> ping 198.51.100.145 -c 5 -w 1000
+*10.255.0.1 icmp_seq=1 ttl=254 time=0.672 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=2 ttl=254 time=0.659 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=3 ttl=254 time=0.649 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=4 ttl=254 time=0.607 ms (ICMP type:3, code:1, Destination host unreachable)
+*10.255.0.1 icmp_seq=5 ttl=254 time=0.754 ms (ICMP type:3, code:1, Destination host unreachable)
+
+==============================================================================
+[t567_after_PC-N1_raw.log]
+узел PC-N1 · сценарий NAT · после возврата · ping 198.51.100.129 -c 5 -w 1000; ping 198.51.100.145 -c 5 -w 1000
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 22:02:31 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 198.51.100.129 -c 5 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=0.869 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=1.007 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.968 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.752 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.976 ms
+PC-N1> ping 198.51.100.145 -c 5 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.573 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.298 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.553 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.469 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.590 ms
+
+==============================================================================
+[t567_after_PC-S1_raw.log]
+узел PC-S1 · сценарий NAT · после возврата · ping 198.51.100.129 -c 5 -w 1000; ping 198.51.100.145 -c 5 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 22:02:15 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.129 -c 5 -w 1000
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=250 time=1.574 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=250 time=1.549 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=250 time=1.563 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=250 time=1.509 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=250 time=1.423 ms
+PC-S1> ping 198.51.100.145 -c 5 -w 1000
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.359 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.319 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.300 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.146 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.402 ms
+
+==============================================================================
+[t600_pubdiag_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий NAT · замер · снимок без эха команд
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 22:42:51 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Loopback0
+   shutdown
+
+### EDGE-HQ1 | конфиг | 2026-12-15 22:42:51 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/0
+   shutdown
+
+### EDGE-HQ1 | конфиг | 2026-12-15 22:42:52 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/1
+   shutdown
+
+### EDGE-HQ1 | конфиг | 2026-12-15 22:42:52 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/2
+   shutdown
+
+### EDGE-HQ1 | конфиг | 2026-12-15 22:46:06 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Loopback0
+   no shutdown
+
+### EDGE-HQ1 | конфиг | 2026-12-15 22:46:07 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/0
+   no shutdown
+
+### EDGE-HQ1 | конфиг | 2026-12-15 22:46:07 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/1
+   no shutdown
+
+### EDGE-HQ1 | конфиг | 2026-12-15 22:46:07 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/2
+   no shutdown
+
+==============================================================================
+[t600_pubdiag_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий NAT · замер · show ip bgp summary | begin Neighbor; show ip bgp 198.51.100.128; show ip route 198.51.100.129  +4
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 22:42:50 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show clock
+19:42:52.495 UTC Tue Dec 15 2026
+EDGE-HQ2# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000     259     259      707    0    0 00:12:36       12
+10.255.255.3    4        65000     253     270      707    0    0 00:12:38        0
+10.255.255.4    4        65000   25339   25532      707    0    0 21:37:11        0
+198.51.100.6    4        64602    2657    2662      707    0    0 02:13:07        6
+EDGE-HQ2# show ip bgp 198.51.100.128
+BGP routing table entry for 198.51.100.128/28, version 70
+Paths: (3 available, best #3, table default)
+  Advertised to update-groups:
+     21         30         38        
+  Refresh Epoch 1
+  Local
+    10.255.255.1 (metric 31) from 10.255.255.1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 100, valid, internal
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 3
+  64602 64603 64601 65001
+    198.51.100.6 from 198.51.100.6 (198.51.100.67)
+      Origin IGP, localpref 100, valid, external
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 1
+  Local
+    0.0.0.0 from 0.0.0.0 (10.255.255.2)
+      Origin IGP, metric 0, localpref 100, weight 32768, valid, sourced, local, best
+      rx pathid: 0, tx pathid: 0x0
+EDGE-HQ2# show ip route 198.51.100.129
+Routing entry for 198.51.100.128/28
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+EDGE-HQ2# show ip route 198.51.100.145
+Routing entry for 198.51.100.144/28
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+EDGE-HQ2# show ip route 198.51.100.176
+Routing entry for 198.51.100.176/28
+  Known via "bgp 65000", distance 20, metric 0
+  Tag 64602, type external
+  Last update from 198.51.100.6 00:03:19 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.6, from 198.51.100.6, 00:03:19 ago
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 64602
+      MPLS label: none
+EDGE-HQ2# show ip nat translations | include 198.51.100.1
+--- 198.51.100.129     10.1.150.10        ---                ---
+--- 198.51.100.145     10.5.250.10        ---                ---
+EDGE-HQ2# show policy-map type inspect zone-pair | include Zone-pair|drops|Session|class
+  Zone-pair: IN-OUT 
+        Session creations since subsystem startup or last reset 48
+    Class-map: class-default (match-any)  
+  Zone-pair: OUT-IN 
+        Session creations since subsystem startup or last reset 105
+    Class-map: class-default (match-any)  
+  Zone-pair: IN-DMV 
+        Session creations since subsystem startup or last reset 0
+    Class-map: class-default (match-any)  
+  Zone-pair: DMV-IN 
+        Session creations since subsystem startup or last reset 0
+    Class-map: class-default (match-any)  
+  Zone-pair: DMV-OUT 
+        Session creations since subsystem startup or last reset 0
+    Class-map: class-default (match-any)  
+  Zone-pair: OUT-DMV 
+        Session creations since subsystem startup or last reset 6
+    Class-map: class-default (match-any)  
+
+==============================================================================
+[t603_pubfix_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий NAT · замер · show run | section route-map TO-VT; clear ip bgp 198.51.100.6 out
+исходный заголовок снимка: EDGE-HQ2 | конфиг | 2026-12-15 22:51:32 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  route-map TO-VT permit 40
+   no set as-path prepend 65002 65002 65002
+  end
+Translating "end"
+
+Translating "end"
+
+Translating "end"
+
+% Bad IP address or host name
+% Unknown command or computer name, or unable to find computer address
+### узел EDGE-HQ2 | хост-время 2026-12-15 22:51:34 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show run | section route-map TO-VT
+  neighbor 198.51.100.6 route-map TO-VT out
+  neighbor FD00:255:0:12::2 route-map TO-VT6 out
+route-map TO-VT6 permit 10
+ match ipv6 address prefix-list MY-AGG6
+route-map TO-VT permit 10
+ match ip address prefix-list MY-AGG
+route-map TO-VT permit 20
+ match ip address prefix-list MY-NAT
+route-map TO-VT permit 40
+ match ip address prefix-list MY-PUB-BAK
+### узел EDGE-HQ2 | хост-время 2026-12-15 22:51:35 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# clear ip bgp 198.51.100.6 out
+
+==============================================================================
+[t603_pubfix_VT-1_raw.log]
+узел VT-1 · сценарий NAT · замер · show ip bgp 198.51.100.128; show ip bgp 198.51.100.144
+исходный заголовок снимка: узел VT-1 | хост-время 2026-12-15 22:51:55 MSK | prompt=VT-1#
+------------------------------------------------------------------------------
+VT-1# show ip bgp 198.51.100.128
+BGP routing table entry for 198.51.100.128/28, version 250
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1         
+  Refresh Epoch 3
+  65002
+    198.51.100.5 from 198.51.100.5 (10.255.255.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+VT-1# show ip bgp 198.51.100.144
+BGP routing table entry for 198.51.100.144/28, version 251
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1         
+  Refresh Epoch 3
+  65002
+    198.51.100.5 from 198.51.100.5 (10.255.255.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+
+==============================================================================
+[t633_pubpath_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий NAT · замер · show ip bgp 198.51.100.128; show ip bgp 198.51.100.144; show ip bgp summary | include Neighbor|198.51.100
+исходный заголовок снимка: узел EDGE-S1 | хост-время 2026-12-16 08:57:48 MSK | prompt=EDGE-S1#
+------------------------------------------------------------------------------
+EDGE-S1# show clock
+05:57:50.183 UTC Wed Dec 16 2026
+EDGE-S1# show ip bgp 198.51.100.128
+BGP routing table entry for 198.51.100.128/28, version 294
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  64602 65002
+    198.51.100.26 from 198.51.100.26 (198.51.100.68)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+EDGE-S1# show ip bgp 198.51.100.144
+BGP routing table entry for 198.51.100.144/28, version 295
+Paths: (1 available, best #1, table default)
+  Not advertised to any peer
+  Refresh Epoch 1
+  64602 65002
+    198.51.100.26 from 198.51.100.26 (198.51.100.68)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+EDGE-S1# show ip bgp summary | include Neighbor|198.51.100
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.26   4        64602     160     147      295    0    0 00:07:12        7
+198.51.100.38   4        64603   14780   14741      295    0    0 12:34:26        0
+
+==============================================================================
+[t633_pubpath_GN-1_raw.log]
+узел GN-1 · сценарий NAT · замер · show ip bgp 198.51.100.128; show ip bgp 198.51.100.144; show ip bgp summary | include Neighbor|AS  +1
+исходный заголовок снимка: узел GN-1 | хост-время 2026-12-16 08:57:46 MSK | prompt=GN-1#
+------------------------------------------------------------------------------
+GN-1# show clock
+*05:57:48.534 UTC Wed Dec 16 2026
+GN-1# show ip bgp 198.51.100.128
+BGP routing table entry for 198.51.100.128/28, version 183
+Paths: (2 available, best #2, table default)
+  Advertised to update-groups:
+     1          2         
+  Refresh Epoch 1
+  64602 65002
+    198.51.100.58 from 198.51.100.58 (198.51.100.70)
+      Origin IGP, metric 0, localpref 100, valid, internal
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 1
+  64601 65001
+    198.51.100.49 from 198.51.100.49 (198.51.100.66)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+GN-1# show ip bgp 198.51.100.144
+BGP routing table entry for 198.51.100.144/28, version 184
+Paths: (2 available, best #2, table default)
+  Advertised to update-groups:
+     1          2         
+  Refresh Epoch 1
+  64602 65002
+    198.51.100.58 from 198.51.100.58 (198.51.100.70)
+      Origin IGP, metric 0, localpref 100, valid, internal
+      rx pathid: 0, tx pathid: 0
+  Refresh Epoch 1
+  64601 65001
+    198.51.100.49 from 198.51.100.49 (198.51.100.66)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+GN-1# show ip bgp summary | include Neighbor|AS
+BGP router identifier 198.51.100.69, local AS number 64603
+8 BGP AS-PATH entries using 192 bytes of memory
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+GN-1# show running-config | include as-path access-list|route-map CUST-IN|match as-path
+
+==============================================================================
+[t633_pubpath_OR-1_raw.log]
+узел OR-1 · сценарий NAT · замер · show ip bgp 198.51.100.128; show ip bgp 198.51.100.144; show ip bgp summary | include Neighbor|AS  +1
+исходный заголовок снимка: узел OR-1 | хост-время 2026-12-16 08:57:45 MSK | prompt=OR-1#
+------------------------------------------------------------------------------
+OR-1# show clock
+*05:57:47.683 UTC Wed Dec 16 2026
+OR-1# show ip bgp 198.51.100.128
+BGP routing table entry for 198.51.100.128/28, version 266
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1          2         
+  Refresh Epoch 1
+  65001
+    198.51.100.1 from 198.51.100.1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+OR-1# show ip bgp 198.51.100.144
+BGP routing table entry for 198.51.100.144/28, version 267
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1          2         
+  Refresh Epoch 1
+  65001
+    198.51.100.1 from 198.51.100.1 (10.255.255.1)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+OR-1# show ip bgp summary | include Neighbor|AS
+BGP router identifier 198.51.100.65, local AS number 64601
+7 BGP AS-PATH entries using 168 bytes of memory
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+OR-1# show running-config | include as-path access-list|route-map CUST-IN|match as-path
+  neighbor 198.51.100.1 route-map CUST-IN in
+  neighbor 198.51.100.17 route-map CUST-IN in
+  neighbor 198.51.100.21 route-map CUST-IN in
+  neighbor FD00:255:0:11::1 route-map CUST-IN in
+  neighbor FD00:255:0:15::1 route-map CUST-IN in
+  neighbor FD00:255:0:16::1 route-map CUST-IN in
+ip as-path access-list 1 permit ^6500[0-5]$
+route-map CUST-IN permit 10
+ match as-path 1
+
+==============================================================================
+[t633_pubpath_VT-1_raw.log]
+узел VT-1 · сценарий NAT · замер · show ip bgp 198.51.100.128; show ip bgp 198.51.100.144; show ip bgp summary | include Neighbor|AS  +1
+исходный заголовок снимка: узел VT-1 | хост-время 2026-12-16 08:57:46 MSK | prompt=VT-1#
+------------------------------------------------------------------------------
+VT-1# show clock
+*05:57:48.108 UTC Wed Dec 16 2026
+VT-1# show ip bgp 198.51.100.128
+BGP routing table entry for 198.51.100.128/28, version 296
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1         
+  Refresh Epoch 1
+  65002
+    198.51.100.5 from 198.51.100.5 (10.255.255.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+VT-1# show ip bgp 198.51.100.144
+BGP routing table entry for 198.51.100.144/28, version 297
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1         
+  Refresh Epoch 1
+  65002
+    198.51.100.5 from 198.51.100.5 (10.255.255.2)
+      Origin IGP, metric 0, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+VT-1# show ip bgp summary | include Neighbor|AS
+BGP router identifier 198.51.100.67, local AS number 64602
+8 BGP AS-PATH entries using 192 bytes of memory
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+VT-1# show running-config | include as-path access-list|route-map CUST-IN|match as-path
+  neighbor 198.51.100.5 route-map CUST-IN in
+  neighbor FD00:255:0:12::1 route-map CUST-IN in
+ip as-path access-list 1 permit ^6500[0-5]$
+route-map CUST-IN permit 10
+ match as-path 1
+
+==============================================================================
+[t661_natfix_pre_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий NAT · до отказа · show ip nat pool; show ip bgp | include 198.51.100.96|198.51.100.110|198.51.100.112
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-16 14:19:57 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show clock
+11:19:59.621 UTC Wed Dec 16 2026
+EDGE-HQ2# show ip nat pool
+                     ^
+% Invalid input detected at '^' marker.
+EDGE-HQ2# show ip bgp | include 198.51.100.96|198.51.100.110|198.51.100.112
+ *>i 198.51.100.96/28 10.255.255.1             0    100      0 i
+ *>  198.51.100.110/31
+ * i 198.51.100.112/28
+
+==============================================================================
+[t661_natfix_post_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий NAT · после возврата · show ip nat pool; show ip route 198.51.100.112; show ip bgp | include 198.51.100.96|198.51.100.110|198.51.100.112  +2
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-16 14:19:59 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show clock
+11:20:01.626 UTC Wed Dec 16 2026
+EDGE-HQ2# show ip nat pool
+                     ^
+% Invalid input detected at '^' marker.
+EDGE-HQ2# show ip route 198.51.100.112
+Routing entry for 198.51.100.112/28
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+EDGE-HQ2# show ip bgp | include 198.51.100.96|198.51.100.110|198.51.100.112
+ *>i 198.51.100.96/28 10.255.255.1             0    100      0 i
+ * i 198.51.100.112/28
+EDGE-HQ2# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000    6352    6355      902    0    0 05:24:43       12
+10.255.255.3    4        65000    6346    6354      902    0    0 05:24:38        0
+10.255.255.4    4        65000    6350    6366      902    0    0 05:24:49        0
+198.51.100.6    4        64602    6359    6356      902    0    0 05:24:56        4
+### узел EDGE-HQ2 | хост-время 2026-12-16 14:20:20 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show clock
+11:20:22.183 UTC Wed Dec 16 2026
+EDGE-HQ2# show run | section router bgp 65000
+router bgp 65000
+ bgp router-id 10.255.255.2
+ bgp cluster-id 10.255.255.1
+ bgp log-neighbor-changes
+ bgp graceful-restart restart-time 120
+ bgp graceful-restart stalepath-time 30
+ bgp graceful-restart
+ timers bgp 3 9
+ neighbor 10.255.255.1 remote-as 65000
+ neighbor 10.255.255.1 update-source Loopback0
+ neighbor 10.255.255.3 remote-as 65000
+ neighbor 10.255.255.3 update-source Loopback0
+ neighbor 10.255.255.4 remote-as 65000
+ neighbor 10.255.255.4 update-source Loopback0
+ neighbor 198.51.100.6 remote-as 64602
+ neighbor 198.51.100.6 local-as 65002 no-prepend replace-as
+ neighbor 198.51.100.6 timers 3 9
+ neighbor FD00:255:0:12::2 remote-as 64602
+ neighbor FD00:255:0:12::2 local-as 65002 no-prepend replace-as
+ neighbor FD00:255:0:12::2 timers 3 9
+ neighbor FD00:255:255::1 remote-as 65000
+ neighbor FD00:255:255::1 update-source Loopback0
+ neighbor FD00:255:255::3 remote-as 65000
+ neighbor FD00:255:255::3 update-source Loopback0
+ neighbor FD00:255:255::4 remote-as 65000
+ neighbor FD00:255:255::4 update-source Loopback0
+ !
+ address-family ipv4
+  network 10.1.0.0 mask 255.255.0.0
+  network 10.5.0.0 mask 255.255.0.0
+  network 198.51.100.112 mask 255.255.255.240
+  network 198.51.100.128 mask 255.255.255.240
+  network 198.51.100.144 mask 255.255.255.240
+  redistribute ospf 2 route-map DMVPN-IN
+  neighbor 10.255.255.1 activate
+  neighbor 10.255.255.1 next-hop-self
+  neighbor 10.255.255.3 activate
+  neighbor 10.255.255.3 route-reflector-client
+  neighbor 10.255.255.3 next-hop-self
+  neighbor 10.255.255.4 activate
+  neighbor 10.255.255.4 route-reflector-client
+  neighbor 10.255.255.4 next-hop-self
+  neighbor 198.51.100.6 activate
+  neighbor 198.51.100.6 route-map VT-IN in
+  neighbor 198.51.100.6 route-map TO-VT out
+  no neighbor FD00:255:0:12::2 activate
+  no neighbor FD00:255:255::1 activate
+  no neighbor FD00:255:255::3 activate
+  no neighbor FD00:255:255::4 activate
+ exit-address-family
+ !
+ address-family ipv6
+  network FD00:1::/32
+  network FD00:5::/32
+  neighbor FD00:255:0:12::2 activate
+  neighbor FD00:255:0:12::2 route-map VT-IN6 in
+  neighbor FD00:255:0:12::2 route-map TO-VT6 out
+  neighbor FD00:255:0:12::2 maximum-prefix 10
+  neighbor FD00:255:255::1 activate
+  neighbor FD00:255:255::1 next-hop-self
+  neighbor FD00:255:255::3 activate
+  neighbor FD00:255:255::3 route-reflector-client
+  neighbor FD00:255:255::3 next-hop-self
+  neighbor FD00:255:255::4 activate
+  neighbor FD00:255:255::4 route-reflector-client
+  neighbor FD00:255:255::4 next-hop-self
+ exit-address-family
+EDGE-HQ2# show ip bgp | include 198.51.100.96|198.51.100.110|198.51.100.112
+ *>i 198.51.100.96/28 10.255.255.1             0    100      0 i
+ * i 198.51.100.112/28
+EDGE-HQ2# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000    6359    6362      902    0    0 05:25:03       12
+10.255.255.3    4        65000    6353    6361      902    0    0 05:24:59        0
+10.255.255.4    4        65000    6356    6373      902    0    0 05:25:10        0
+198.51.100.6    4        64602    6366    6363      902    0    0 05:25:16        4

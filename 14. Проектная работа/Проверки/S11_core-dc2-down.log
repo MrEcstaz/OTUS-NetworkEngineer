@@ -1,0 +1,246 @@
+# S11_core-dc2-down.log
+
+S11 и S11b: выключено ядро CORE-HQ2 - VIP 230/240/250 переходят на живое ядро.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t277_s11_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий S11 · замер · show standby brief | include 230|240|250; show ntp status; show ntp associations
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-14 23:05:55 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show standby brief | include 230|240|250
+Et0/2.230   230  100   Active  local           unknown         10.5.230.129
+Et0/2.230   1230 100   Active  local           unknown         FE80::5:73FF:FEA0:4CE
+Et0/2.240   240  100   Active  local           unknown         10.5.240.129
+Et0/2.240   1240 100   Active  local           unknown         FE80::5:73FF:FEA0:4D8
+Et0/2.250   250  100   Active  local           unknown         10.5.250.129
+Et0/2.250   1250 100   Active  local           unknown         FE80::5:73FF:FEA0:4E2
+CORE-HQ1# show ntp status
+Clock is synchronized, stratum 3, reference is 127.127.1.1    
+nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
+ntp uptime is 919000 (1/100 of seconds), resolution is 4000
+reference time is EECACA9D.81062640 (20:05:49.504 UTC Mon Dec 14 2026)
+clock offset is 0.0000 msec, root delay is 0.00 msec
+root dispersion is 2.27 msec, peer dispersion is 1.20 msec
+loopfilter state is 'CTRL' (Normal Controlled Loop), drift is 0.000000000 s/s
+system poll interval is 16, last update was 6 sec ago.
+CORE-HQ1# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~127.127.1.1     .LOCL.           2      6     16   377  0.000   0.000  1.204
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t277_s11_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий S11 · замер · show ntp status; show ntp associations
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-14 23:05:56 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show ntp status
+Clock is synchronized, stratum 4, reference is 10.255.255.3   
+nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
+ntp uptime is 919100 (1/100 of seconds), resolution is 4000
+reference time is EECAC9C7.E20C4C28 (20:02:15.883 UTC Mon Dec 14 2026)
+clock offset is -1.0000 msec, root delay is 1.00 msec
+root dispersion is 447.82 msec, peer dispersion is 439.45 msec
+loopfilter state is 'CTRL' (Normal Controlled Loop), drift is -0.000000246 s/s
+system poll interval is 64, last update was 220 sec ago.
+EDGE-HQ2# show ntp associations
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.255.255.3    127.127.1.1      3    149     64    30  0.000  -1.000 439.45
+ ~10.255.255.4    10.255.255.3     4    162     64   374  0.000   0.000  2.911
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+==============================================================================
+[t277_s11_OR-2_raw.log]
+узел OR-2 · сценарий S11 · замер · ping 198.51.100.145 repeat 5 timeout 1
+исходный заголовок снимка: узел OR-2 | хост-время 2026-12-14 23:05:56 MSK | prompt=OR-2#
+------------------------------------------------------------------------------
+OR-2# ping 198.51.100.145 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.145, timeout is 1 seconds:
+U.U.U
+Success rate is 0 percent (0/5)
+
+==============================================================================
+[t277_s11_PC-E1_raw.log]
+узел PC-E1 · сценарий S11 · замер · ping 10.3.10.1; ping 10.5.230.10; ping 10.1.140.10
+исходный заголовок снимка: узел PC-E1 | VPCS | хост-время 2026-12-14 23:05:30 MSK
+------------------------------------------------------------------------------
+PC-E1> ping 10.3.10.1
+84 bytes from 10.3.10.1 icmp_seq=1 ttl=255 time=0.155 ms
+84 bytes from 10.3.10.1 icmp_seq=2 ttl=255 time=0.256 ms
+84 bytes from 10.3.10.1 icmp_seq=3 ttl=255 time=0.278 ms
+84 bytes from 10.3.10.1 icmp_seq=4 ttl=255 time=0.242 ms
+84 bytes from 10.3.10.1 icmp_seq=5 ttl=255 time=0.247 ms
+PC-E1> ping 10.5.230.10
+*198.51.100.1 icmp_seq=1 ttl=253 time=0.473 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.1 icmp_seq=2 ttl=253 time=0.622 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.1 icmp_seq=3 ttl=253 time=0.481 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.1 icmp_seq=4 ttl=253 time=0.550 ms (ICMP type:3, code:1, Destination host unreachable)
+*198.51.100.1 icmp_seq=5 ttl=253 time=0.561 ms (ICMP type:3, code:1, Destination host unreachable)
+PC-E1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=0.576 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=0.562 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=0.715 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.019 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=0.741 ms
+
+==============================================================================
+[t345_s11b_pre_PC-N1_raw.log]
+узел PC-N1 · сценарий S11b · до отказа · ping 10.1.130.10; ping 10.1.140.10; ping 10.2.10.1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 00:56:48 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.1.130.10
+84 bytes from 10.1.130.10 icmp_seq=1 ttl=252 time=1.290 ms
+84 bytes from 10.1.130.10 icmp_seq=2 ttl=252 time=1.329 ms
+84 bytes from 10.1.130.10 icmp_seq=3 ttl=252 time=1.523 ms
+84 bytes from 10.1.130.10 icmp_seq=4 ttl=252 time=1.427 ms
+84 bytes from 10.1.130.10 icmp_seq=5 ttl=252 time=1.528 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.589 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.623 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.285 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.634 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.551 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.478 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.359 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.397 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.443 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.381 ms
+### узел PC-N1 | VPCS | хост-время 2026-12-15 00:58:39 MSK
+PC-N1> ping 10.1.130.10
+84 bytes from 10.1.130.10 icmp_seq=1 ttl=252 time=1.470 ms
+84 bytes from 10.1.130.10 icmp_seq=2 ttl=252 time=1.733 ms
+84 bytes from 10.1.130.10 icmp_seq=3 ttl=252 time=1.617 ms
+84 bytes from 10.1.130.10 icmp_seq=4 ttl=252 time=1.659 ms
+84 bytes from 10.1.130.10 icmp_seq=5 ttl=252 time=1.381 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.472 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.352 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.530 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.786 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.294 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.319 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.393 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.530 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.405 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.433 ms
+
+==============================================================================
+[t345_s11b_on_CORE-HQ2_raw.log]
+узел CORE-HQ2 · сценарий S11b · в момент отказа · interface Loopback0; no shutdown; interface Ethernet0/0  +2
+исходный заголовок снимка: узел CORE-HQ2 | хост-время 2026-12-15 01:05:24 MSK | prompt=CORE-HQ2#
+------------------------------------------------------------------------------
+CORE-HQ2# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE-HQ2# interface Loopback0
+
+CORE-HQ2#  no shutdown
+
+CORE-HQ2# interface Ethernet0/0
+
+CORE-HQ2#  no shutdown
+
+CORE-HQ2# interface Ethernet0/1
+
+CORE-HQ2#  no shutdown
+
+CORE-HQ2# interface Ethernet0/2
+
+CORE-HQ2#  no shutdown
+
+CORE-HQ2# end
+
+CORE-HQ2# show clock
+22:05:26.461 UTC Mon Dec 14 2026
+
+==============================================================================
+[t345_s11b_w1_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий S11b · серия в окне · show ip route 10.1.140.10; show ip route 10.1.0.0; show ip cef 10.1.140.10  +1
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 01:02:08 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show clock
+22:02:10.315 UTC Mon Dec 14 2026
+EDGE-HQ1# show ip route 10.1.140.10
+Routing entry for 10.1.140.10/32
+  Known via "ospf 1", distance 110, metric 11, type intra area
+  Last update from 10.255.0.2 on Ethernet0/0, 00:14:15 ago
+  Routing Descriptor Blocks:
+  * 10.255.0.2, from 10.255.255.3, 00:14:15 ago, via Ethernet0/0
+      Route metric is 11, traffic share count is 1
+EDGE-HQ1# show ip route 10.1.0.0
+Routing entry for 10.1.0.0/16
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by ospf 2 subnets route-map OS2-OUT
+                bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+EDGE-HQ1# show ip cef 10.1.140.10
+10.1.140.10/32
+  nexthop 10.255.0.2 Ethernet0/0
+EDGE-HQ1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+198.51.100.13     0   FULL/  -        00:00:38    10.255.254.2    Tunnel0
+10.255.255.11     0   FULL/  -        00:00:34    10.255.254.11   Tunnel0
+10.255.255.12     0   FULL/  -        00:00:36    10.255.254.12   Tunnel0
+10.255.255.13     0   FULL/  -        00:00:39    10.255.254.13   Tunnel0
+10.255.255.3      0   FULL/  -        00:00:35    10.255.0.2      Ethernet0/0
+
+==============================================================================
+[t345_s11b_w1_PC-N1_raw.log]
+узел PC-N1 · сценарий S11b · серия в окне · ping 10.1.130.10; ping 10.1.140.10; ping 10.2.10.1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 01:00:54 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.1.130.10
+84 bytes from 10.1.130.10 icmp_seq=1 ttl=252 time=1.114 ms
+84 bytes from 10.1.130.10 icmp_seq=2 ttl=252 time=1.157 ms
+84 bytes from 10.1.130.10 icmp_seq=3 ttl=252 time=1.144 ms
+84 bytes from 10.1.130.10 icmp_seq=4 ttl=252 time=1.247 ms
+84 bytes from 10.1.130.10 icmp_seq=5 ttl=252 time=1.171 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.116 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.223 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.181 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.147 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.220 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.516 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.475 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.446 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.429 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.509 ms
+
+==============================================================================
+[t345_s11b_rev_PC-N1_raw.log]
+узел PC-N1 · сценарий S11b · проверка возврата · ping 10.1.130.10; ping 10.1.140.10; ping 10.2.10.1
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 01:07:55 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.1.130.10
+84 bytes from 10.1.130.10 icmp_seq=1 ttl=252 time=1.325 ms
+84 bytes from 10.1.130.10 icmp_seq=2 ttl=252 time=1.569 ms
+84 bytes from 10.1.130.10 icmp_seq=3 ttl=252 time=1.804 ms
+84 bytes from 10.1.130.10 icmp_seq=4 ttl=252 time=1.598 ms
+84 bytes from 10.1.130.10 icmp_seq=5 ttl=252 time=1.875 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.666 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.687 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.417 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.570 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.634 ms
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.361 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.414 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.438 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.474 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.505 ms

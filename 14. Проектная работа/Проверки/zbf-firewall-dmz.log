@@ -1,0 +1,1728 @@
+# zbf-firewall-dmz.log
+
+FW ZBF и DMZ: зоны, zone-pair, счётчики Drop и сессий, проверка что сайт реально в DMZ.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t401_dmz_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий FW ZBF и DMZ · замер · show policy-map type inspect zone-pair; show zone security
+исходный заголовок снимка: CORE-HQ1 | конфиг | 2026-12-15 19:20:44 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  zone security inside
+  zone security dmz
+  policy-map type inspect PM-IN-DMZ
+   class class-default
+    inspect
+    ->                           ^
+% Invalid input detected at '^' marker.
+  policy-map type inspect PM-DMZ-IN
+   class class-default
+    drop
+  zone-pair security CORE-IN-DMZ source inside destination dmz
+   service-policy type inspect PM-IN-DMZ
+  zone-pair security CORE-DMZ-IN source dmz destination inside
+   service-policy type inspect PM-DMZ-IN
+  interface Ethernet0/0
+   zone-member security inside
+  interface Ethernet0/1
+   zone-member security inside
+  interface Ethernet0/2.10
+   zone-member security inside
+  interface Ethernet0/2.20
+   zone-member security inside
+  interface Ethernet0/2.99
+   zone-member security inside
+  interface Ethernet0/2.130
+   zone-member security inside
+  interface Ethernet0/2.140
+   zone-member security inside
+  interface Ethernet0/2.230
+   zone-member security inside
+  interface Ethernet0/2.240
+   zone-member security inside
+  interface Ethernet0/2.150
+   zone-member security dmz
+  interface Ethernet0/2.250
+   zone-member security dmz
+
+  write memory -> [OK]
+### узел CORE-HQ1 | хост-время 2026-12-15 19:20:47 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        0 packets, 0 bytes
+CORE-HQ1# show zone security
+zone self
+Description: System Defined Zone 
+
+zone inside
+ Member Interfaces: 
+ Ethernet0/0 
+ Ethernet0/1 
+ Ethernet0/2.10 
+ Ethernet0/2.20 
+ Ethernet0/2.99 
+ Ethernet0/2.130 
+ Ethernet0/2.140 
+ Ethernet0/2.230 
+ Ethernet0/2.240 
+
+zone dmz
+ Member Interfaces: 
+ Ethernet0/2.150 
+ Ethernet0/2.250 
+### узел CORE-HQ1 | хост-время 2026-12-15 19:35:15 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        55 packets, 2605 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+
+        Session creations since subsystem startup or last reset 44
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 00:07:30
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        147 packets, 5136 bytes
+CORE-HQ1# show zone security
+zone self
+Description: System Defined Zone 
+
+zone inside
+ Member Interfaces: 
+ Ethernet0/0 
+ Ethernet0/1 
+ Ethernet0/2.10 
+ Ethernet0/2.20 
+ Ethernet0/2.99 
+ Ethernet0/2.130 
+ Ethernet0/2.140 
+ Ethernet0/2.230 
+ Ethernet0/2.240 
+
+zone dmz
+ Member Interfaces: 
+ Ethernet0/2.150 
+ Ethernet0/2.250 
+### узел CORE-HQ1 | хост-время 2026-12-15 19:35:24 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        55 packets, 2605 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+
+        Session creations since subsystem startup or last reset 44
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 00:07:38
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        147 packets, 5136 bytes
+CORE-HQ1# show zone security
+zone self
+Description: System Defined Zone 
+
+zone inside
+ Member Interfaces: 
+ Ethernet0/0 
+ Ethernet0/1 
+ Ethernet0/2.10 
+ Ethernet0/2.20 
+ Ethernet0/2.99 
+ Ethernet0/2.130 
+ Ethernet0/2.140 
+ Ethernet0/2.230 
+ Ethernet0/2.240 
+
+zone dmz
+ Member Interfaces: 
+ Ethernet0/2.150 
+ Ethernet0/2.250 
+### узел CORE-HQ1 | хост-время 2026-12-15 19:36:03 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        55 packets, 2605 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+
+        Session creations since subsystem startup or last reset 44
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 00:08:17
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        152 packets, 5456 bytes
+CORE-HQ1# show zone security
+zone self
+Description: System Defined Zone 
+
+zone inside
+ Member Interfaces: 
+ Ethernet0/0 
+ Ethernet0/1 
+ Ethernet0/2.10 
+ Ethernet0/2.20 
+ Ethernet0/2.99 
+ Ethernet0/2.130 
+ Ethernet0/2.140 
+ Ethernet0/2.230 
+ Ethernet0/2.240 
+
+zone dmz
+ Member Interfaces: 
+ Ethernet0/2.150 
+ Ethernet0/2.250 
+### узел CORE-HQ1 | хост-время 2026-12-15 19:36:11 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        56 packets, 2669 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+        icmp packets: [0:10]
+
+        Session creations since subsystem startup or last reset 45
+        Current session counts (estab/half-open/terminating) [1:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 00:00:07
+        Last statistic reset never
+        Last session creation rate 1
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        152 packets, 5456 bytes
+CORE-HQ1# show zone security
+zone self
+Description: System Defined Zone 
+
+zone inside
+ Member Interfaces: 
+ Ethernet0/0 
+ Ethernet0/1 
+ Ethernet0/2.10 
+ Ethernet0/2.20 
+ Ethernet0/2.99 
+ Ethernet0/2.130 
+ Ethernet0/2.140 
+ Ethernet0/2.230 
+ Ethernet0/2.240 
+
+zone dmz
+ Member Interfaces: 
+ Ethernet0/2.150 
+ Ethernet0/2.250 
+
+==============================================================================
+[t401_dmz_CORE-HQ2_raw.log]
+узел CORE-HQ2 · сценарий FW ZBF и DMZ · замер · show policy-map type inspect zone-pair; show zone security
+исходный заголовок снимка: CORE-HQ2 | конфиг | 2026-12-15 19:20:47 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  zone security inside
+  zone security dmz
+  policy-map type inspect PM-IN-DMZ
+   class class-default
+    inspect
+    ->                           ^
+% Invalid input detected at '^' marker.
+  policy-map type inspect PM-DMZ-IN
+   class class-default
+    drop
+  zone-pair security CORE-IN-DMZ source inside destination dmz
+   service-policy type inspect PM-IN-DMZ
+  zone-pair security CORE-DMZ-IN source dmz destination inside
+   service-policy type inspect PM-DMZ-IN
+  interface Ethernet0/0
+   zone-member security inside
+  interface Ethernet0/1
+   zone-member security inside
+  interface Ethernet0/2.10
+   zone-member security inside
+  interface Ethernet0/2.20
+   zone-member security inside
+  interface Ethernet0/2.99
+   zone-member security inside
+  interface Ethernet0/2.130
+   zone-member security inside
+  interface Ethernet0/2.140
+   zone-member security inside
+  interface Ethernet0/2.230
+   zone-member security inside
+  interface Ethernet0/2.240
+   zone-member security inside
+  interface Ethernet0/2.150
+   zone-member security dmz
+  interface Ethernet0/2.250
+   zone-member security dmz
+
+  write memory -> [OK]
+### узел CORE-HQ2 | хост-время 2026-12-15 19:20:49 MSK | prompt=CORE-HQ2#
+CORE-HQ2# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        0 packets, 0 bytes
+CORE-HQ2# show zone security
+zone self
+Description: System Defined Zone 
+
+zone inside
+ Member Interfaces: 
+ Ethernet0/0 
+ Ethernet0/1 
+ Ethernet0/2.10 
+ Ethernet0/2.20 
+ Ethernet0/2.99 
+ Ethernet0/2.130 
+ Ethernet0/2.140 
+ Ethernet0/2.230 
+ Ethernet0/2.240 
+
+zone dmz
+ Member Interfaces: 
+ Ethernet0/2.150 
+ Ethernet0/2.250 
+
+==============================================================================
+[t401_dmz_SW-HQ2_raw.log]
+узел SW-HQ2 · сценарий FW ZBF и DMZ · замер · снимок без эха команд
+исходный заголовок снимка: SW-HQ2 | конфиг | 2026-12-15 19:35:01 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/3
+   switchport access vlan 150
+
+  write memory -> Compressed configuration from 2532 bytes to 1563 bytes[OK]
+### SW-HQ2 | конфиг | 2026-12-15 19:35:37 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/3
+   switchport access vlan 150
+
+  write memory -> Compressed configuration from 2532 bytes to 1564 bytes[OK]
+### SW-HQ2 | конфиг | 2026-12-15 19:36:18 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/3
+   switchport access vlan 20
+
+  write memory -> Compressed configuration from 2531 bytes to 1564 bytes[OK]
+
+==============================================================================
+[t403_dmzfix_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий FW ZBF и DMZ · замер · show run | section policy-map type inspect; show policy-map type inspect zone-pair; show zone-pair security
+исходный заголовок снимка: CORE-HQ1 | конфиг | 2026-12-15 19:22:01 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip access-list extended DMZ-ANY4
+   permit ip any any
+  ipv6 access-list DMZ-ANY6
+   permit ipv6 any any
+  class-map type inspect match-any DMZ-ANY
+   match access-group name DMZ-ANY4
+   match access-group name DMZ-ANY6
+  policy-map type inspect PM-IN-DMZ
+   class type inspect DMZ-ANY
+    inspect
+   class class-default
+    pass
+
+  write memory -> [OK]
+### узел CORE-HQ1 | хост-время 2026-12-15 19:22:02 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show run | section policy-map type inspect
+policy-map type inspect PM-IN-DMZ
+ class type inspect DMZ-ANY
+  inspect 
+ class class-default
+  pass
+policy-map type inspect PM-DMZ-IN
+ class class-default
+  drop
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        1 packets, 24 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:1]
+
+        Session creations since subsystem startup or last reset 1
+        Current session counts (estab/half-open/terminating) [0:1:0]
+        Maxever session counts (estab/half-open/terminating) [0:1:0]
+        Last session created 00:00:00
+        Last statistic reset never
+        Last session creation rate 1
+        Maxever session creation rate 1
+        Last half-open session total 1
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        16 packets, 658 bytes
+CORE-HQ1# show zone-pair security
+Zone-pair name CORE-IN-DMZ
+    Source-Zone inside  Destination-Zone dmz 
+    service-policy PM-IN-DMZ
+Zone-pair name CORE-DMZ-IN
+    Source-Zone dmz  Destination-Zone inside 
+    service-policy PM-DMZ-IN
+
+==============================================================================
+[t403_dmzfix_CORE-HQ2_raw.log]
+узел CORE-HQ2 · сценарий FW ZBF и DMZ · замер · show run | section policy-map type inspect; show policy-map type inspect zone-pair; show zone-pair security
+исходный заголовок снимка: CORE-HQ2 | конфиг | 2026-12-15 19:22:05 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip access-list extended DMZ-ANY4
+   permit ip any any
+  ipv6 access-list DMZ-ANY6
+   permit ipv6 any any
+  class-map type inspect match-any DMZ-ANY
+   match access-group name DMZ-ANY4
+   match access-group name DMZ-ANY6
+  policy-map type inspect PM-IN-DMZ
+   class type inspect DMZ-ANY
+    inspect
+   class class-default
+    pass
+
+  write memory -> [OK]
+### узел CORE-HQ2 | хост-время 2026-12-15 19:22:06 MSK | prompt=CORE-HQ2#
+CORE-HQ2# show run | section policy-map type inspect
+policy-map type inspect PM-IN-DMZ
+ class type inspect DMZ-ANY
+  inspect 
+ class class-default
+  pass
+policy-map type inspect PM-DMZ-IN
+ class class-default
+  drop
+CORE-HQ2# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        4 packets, 176 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        udp packets: [0:4]
+
+        Session creations since subsystem startup or last reset 4
+        Current session counts (estab/half-open/terminating) [0:4:0]
+        Maxever session counts (estab/half-open/terminating) [0:4:0]
+        Last session created 00:00:00
+        Last statistic reset never
+        Last session creation rate 4
+        Maxever session creation rate 4
+        Last half-open session total 4
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        12 packets, 282 bytes
+CORE-HQ2# show zone-pair security
+Zone-pair name CORE-IN-DMZ
+    Source-Zone inside  Destination-Zone dmz 
+    service-policy PM-IN-DMZ
+Zone-pair name CORE-DMZ-IN
+    Source-Zone dmz  Destination-Zone inside 
+    service-policy PM-DMZ-IN
+
+==============================================================================
+[t405_verify_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий FW ZBF и DMZ · контрольный замер · show policy-map type inspect zone-pair
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-15 19:22:38 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        11 packets, 479 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:4]
+        udp packets: [0:8]
+
+        Session creations since subsystem startup or last reset 10
+        Current session counts (estab/half-open/terminating) [0:5:0]
+        Maxever session counts (estab/half-open/terminating) [0:10:0]
+        Last session created 00:00:12
+        Last statistic reset never
+        Last session creation rate 10
+        Maxever session creation rate 10
+        Last half-open session total 5
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        25 packets, 981 bytes
+### узел CORE-HQ1 | хост-время 2026-12-15 19:24:32 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        22 packets, 1043 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:16]
+        udp packets: [0:12]
+
+        Session creations since subsystem startup or last reset 17
+        Current session counts (estab/half-open/terminating) [0:1:0]
+        Maxever session counts (estab/half-open/terminating) [0:10:0]
+        Last session created 00:00:12
+        Last statistic reset never
+        Last session creation rate 2
+        Maxever session creation rate 14
+        Last half-open session total 1
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        82 packets, 3435 bytes
+### узел CORE-HQ1 | хост-время 2026-12-15 19:30:47 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        55 packets, 2605 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+
+        Session creations since subsystem startup or last reset 44
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 00:03:01
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        147 packets, 5136 bytes
+### узел CORE-HQ1 | хост-время 2026-12-15 19:32:31 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        55 packets, 2605 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+
+        Session creations since subsystem startup or last reset 44
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 00:04:46
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        147 packets, 5136 bytes
+
+==============================================================================
+[t405_verify_OR-2_raw.log]
+узел OR-2 · сценарий FW ZBF и DMZ · контрольный замер · ping 198.51.100.129 repeat 5 timeout 1; ping 198.51.100.145 repeat 5 timeout 1; telnet 198.51.100.129 80  +1
+исходный заголовок снимка: узел OR-2 | хост-время 2026-12-15 19:23:11 MSK | prompt=OR-2#
+------------------------------------------------------------------------------
+OR-2# show clock
+*16:23:13.785 UTC Tue Dec 15 2026
+OR-2# ping 198.51.100.129 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.129, timeout is 1 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+OR-2# ping 198.51.100.145 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.145, timeout is 1 seconds:
+.....
+Success rate is 0 percent (0/5)
+OR-2# telnet 198.51.100.129 80
+Trying 198.51.100.129, 80 ... 
+% Connection refused by remote host
+OR-2# telnet 198.51.100.145 25
+Trying 198.51.100.145, 25 ... 
+% Connection timed out; remote host not responding
+### узел OR-2 | хост-время 2026-12-15 19:31:21 MSK | prompt=OR-2#
+OR-2# show clock
+*16:31:22.812 UTC Tue Dec 15 2026
+OR-2# ping 198.51.100.129 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.129, timeout is 1 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+OR-2# ping 198.51.100.145 repeat 5 timeout 1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.145, timeout is 1 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+OR-2# telnet 198.51.100.129 80
+Trying 198.51.100.129, 80 ... 
+% Connection refused by remote host
+OR-2# telnet 198.51.100.145 25
+Trying 198.51.100.145, 25 ... 
+% Connection refused by remote host
+
+==============================================================================
+[t405_verify_PC-N1_raw.log]
+узел PC-N1 · сценарий FW ZBF и DMZ · контрольный замер · ping 10.2.10.1; ping 10.2.20.10; ping 10.1.140.10  +3
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-15 19:22:38 MSK
+------------------------------------------------------------------------------
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.475 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.420 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.383 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.455 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.414 ms
+PC-N1> ping 10.2.20.10
+84 bytes from 10.2.20.10 icmp_seq=1 ttl=255 time=0.449 ms
+84 bytes from 10.2.20.10 icmp_seq=2 ttl=255 time=0.389 ms
+84 bytes from 10.2.20.10 icmp_seq=3 ttl=255 time=0.574 ms
+84 bytes from 10.2.20.10 icmp_seq=4 ttl=255 time=0.614 ms
+84 bytes from 10.2.20.10 icmp_seq=5 ttl=255 time=0.499 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.612 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.469 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.595 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.533 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.457 ms
+PC-N1> ping 10.5.230.10
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=253 time=1.225 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=253 time=1.206 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=253 time=1.303 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=253 time=1.201 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=253 time=1.063 ms
+PC-N1> ping 198.51.100.129
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=0.828 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=1.089 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.991 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=0.857 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.888 ms
+PC-N1> ping 198.51.100.145
+198.51.100.145 icmp_seq=1 timeout
+198.51.100.145 icmp_seq=2 timeout
+198.51.100.145 icmp_seq=3 timeout
+198.51.100.145 icmp_seq=4 timeout
+198.51.100.145 icmp_seq=5 timeout
+### узел PC-N1 | VPCS | хост-время 2026-12-15 19:30:47 MSK
+PC-N1> ping 10.2.10.1
+84 bytes from 10.2.10.1 icmp_seq=1 ttl=255 time=0.290 ms
+84 bytes from 10.2.10.1 icmp_seq=2 ttl=255 time=0.350 ms
+84 bytes from 10.2.10.1 icmp_seq=3 ttl=255 time=0.445 ms
+84 bytes from 10.2.10.1 icmp_seq=4 ttl=255 time=0.393 ms
+84 bytes from 10.2.10.1 icmp_seq=5 ttl=255 time=0.418 ms
+PC-N1> ping 10.2.20.10
+84 bytes from 10.2.20.10 icmp_seq=1 ttl=255 time=0.573 ms
+84 bytes from 10.2.20.10 icmp_seq=2 ttl=255 time=0.431 ms
+84 bytes from 10.2.20.10 icmp_seq=3 ttl=255 time=0.546 ms
+84 bytes from 10.2.20.10 icmp_seq=4 ttl=255 time=0.613 ms
+84 bytes from 10.2.20.10 icmp_seq=5 ttl=255 time=0.396 ms
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.417 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.486 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.683 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.468 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.680 ms
+PC-N1> ping 10.5.230.10
+84 bytes from 10.5.230.10 icmp_seq=1 ttl=253 time=1.596 ms
+84 bytes from 10.5.230.10 icmp_seq=2 ttl=253 time=1.225 ms
+84 bytes from 10.5.230.10 icmp_seq=3 ttl=253 time=1.670 ms
+84 bytes from 10.5.230.10 icmp_seq=4 ttl=253 time=1.389 ms
+84 bytes from 10.5.230.10 icmp_seq=5 ttl=253 time=1.379 ms
+PC-N1> ping 198.51.100.129
+84 bytes from 198.51.100.129 icmp_seq=1 ttl=252 time=0.928 ms
+84 bytes from 198.51.100.129 icmp_seq=2 ttl=252 time=1.065 ms
+84 bytes from 198.51.100.129 icmp_seq=3 ttl=252 time=0.975 ms
+84 bytes from 198.51.100.129 icmp_seq=4 ttl=252 time=1.151 ms
+84 bytes from 198.51.100.129 icmp_seq=5 ttl=252 time=0.881 ms
+PC-N1> ping 198.51.100.145
+84 bytes from 198.51.100.145 icmp_seq=1 ttl=251 time=1.679 ms
+84 bytes from 198.51.100.145 icmp_seq=2 ttl=251 time=1.507 ms
+84 bytes from 198.51.100.145 icmp_seq=3 ttl=251 time=1.160 ms
+84 bytes from 198.51.100.145 icmp_seq=4 ttl=251 time=1.299 ms
+84 bytes from 198.51.100.145 icmp_seq=5 ttl=251 time=1.319 ms
+
+==============================================================================
+[t405_verify_PC-S1_raw.log]
+узел PC-S1 · сценарий FW ZBF и DMZ · контрольный замер · ping 10.4.10.1; ping 10.4.20.10; ping 10.1.140.10  +2
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 19:22:38 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 10.4.10.1
+84 bytes from 10.4.10.1 icmp_seq=1 ttl=255 time=0.168 ms
+84 bytes from 10.4.10.1 icmp_seq=2 ttl=255 time=0.274 ms
+84 bytes from 10.4.10.1 icmp_seq=3 ttl=255 time=0.245 ms
+84 bytes from 10.4.10.1 icmp_seq=4 ttl=255 time=0.284 ms
+84 bytes from 10.4.10.1 icmp_seq=5 ttl=255 time=0.256 ms
+PC-S1> ping 10.4.20.10
+84 bytes from 10.4.20.10 icmp_seq=1 ttl=255 time=0.303 ms
+84 bytes from 10.4.20.10 icmp_seq=2 ttl=255 time=0.252 ms
+84 bytes from 10.4.20.10 icmp_seq=3 ttl=255 time=0.252 ms
+84 bytes from 10.4.20.10 icmp_seq=4 ttl=255 time=0.325 ms
+84 bytes from 10.4.20.10 icmp_seq=5 ttl=255 time=0.240 ms
+PC-S1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.453 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.508 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.468 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.391 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.651 ms
+PC-S1> ping 10.5.240.10
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=253 time=0.949 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=253 time=1.330 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=253 time=0.919 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=253 time=1.197 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=253 time=0.986 ms
+PC-S1> ping 198.51.100.129
+198.51.100.129 icmp_seq=1 timeout
+198.51.100.129 icmp_seq=2 timeout
+198.51.100.129 icmp_seq=3 timeout
+198.51.100.129 icmp_seq=4 timeout
+198.51.100.129 icmp_seq=5 timeout
+### узел PC-S1 | VPCS | хост-время 2026-12-15 19:30:47 MSK
+PC-S1> ping 10.4.10.1
+84 bytes from 10.4.10.1 icmp_seq=1 ttl=255 time=0.233 ms
+84 bytes from 10.4.10.1 icmp_seq=2 ttl=255 time=0.310 ms
+84 bytes from 10.4.10.1 icmp_seq=3 ttl=255 time=0.258 ms
+84 bytes from 10.4.10.1 icmp_seq=4 ttl=255 time=0.275 ms
+84 bytes from 10.4.10.1 icmp_seq=5 ttl=255 time=0.228 ms
+PC-S1> ping 10.4.20.10
+84 bytes from 10.4.20.10 icmp_seq=1 ttl=255 time=0.310 ms
+84 bytes from 10.4.20.10 icmp_seq=2 ttl=255 time=0.240 ms
+84 bytes from 10.4.20.10 icmp_seq=3 ttl=255 time=0.248 ms
+84 bytes from 10.4.20.10 icmp_seq=4 ttl=255 time=0.242 ms
+84 bytes from 10.4.20.10 icmp_seq=5 ttl=255 time=0.201 ms
+PC-S1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.025 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.443 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.462 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.306 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=1.372 ms
+PC-S1> ping 10.5.240.10
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=253 time=1.041 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=253 time=0.832 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=253 time=1.092 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=253 time=1.066 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=253 time=0.916 ms
+PC-S1> ping 198.51.100.129
+198.51.100.129 icmp_seq=1 timeout
+198.51.100.129 icmp_seq=2 timeout
+198.51.100.129 icmp_seq=3 timeout
+198.51.100.129 icmp_seq=4 timeout
+198.51.100.129 icmp_seq=5 timeout
+
+==============================================================================
+[t415_dmzpassive_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий FW ZBF и DMZ · замер · снимок без эха команд
+исходный заголовок снимка: CORE-HQ1 | конфиг | 2026-12-15 19:27:57 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  router ospf 1
+   passive-interface Ethernet0/2.150
+   passive-interface Ethernet0/2.250
+  exit
+  ipv6 router ospf 1
+   passive-interface Ethernet0/2.150
+   passive-interface Ethernet0/2.250
+  exit
+  no ip access-list extended DMZ-ATTR4
+  no ipv6 access-list DMZ-ATTR6
+  no logging buffered
+  interface Ethernet0/2.150
+   no ip access-group DMZ-ATTR4 in
+   no ipv6 traffic-filter DMZ-ATTR6 in
+  interface Ethernet0/2.250
+   no ip access-group DMZ-ATTR4 in
+    -> Dec 15 16:27:59.363: %OSPF-5-ADJCHG: Process 1, Nbr 10.255.255.4 on Ethernet0/2.150 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec 15 16:27:59.411: %OSPF-5-ADJCHG: Process 1, Nbr 10.255.255.4 on Ethernet0/2.250 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec 15 16:27:59.588: %OSPFv3-5-ADJCHG: Process 1, Nbr 10.255.255.4 on Ethernet0/2.150 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec 15 16:27:59.657: %OSPFv3-5-ADJCHG: Process 1, Nbr 10.255.255.4 on Ethernet0/2.250 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec 15 16:27:59.847: %IPV6_ACL-6-ACCESSLOGP: list DMZ-ATTR6/30 permitted udp FE80::A8BB:CCFF:FE00:A020(2029) -> FF02::66(2029), 343 packets
+Dec 15 16:27:59.847: %IPV6_ACL-6-ACCESSLOGNP: list DMZ-ATTR6/30 permitted 89 FE80::A8BB:CCFF:FE00:A020 -> FF02::5, 15 packets
+Dec 15 16:27:59.847: %IPV6_ACL-6-ACCESSLOGP: list DMZ-ATTR6/30 permitted tcp FD00:255:255::4(179) -> FD00:255:255::1(41860), 11 packetscess-group DMZ-ATTR4 in
+   no ipv6 traffic-filter DMZ-ATTR6 in
+
+  write memory -> [OK]
+
+==============================================================================
+[t415_dmzpassive_CORE-HQ2_raw.log]
+узел CORE-HQ2 · сценарий FW ZBF и DMZ · замер · снимок без эха команд
+исходный заголовок снимка: CORE-HQ2 | конфиг | 2026-12-15 19:27:58 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  router ospf 1
+   passive-interface Ethernet0/2.150
+   passive-interface Ethernet0/2.250
+  exit
+  ipv6 router ospf 1
+   passive-interface Ethernet0/2.150
+   passive-interface Ethernet0/2.250
+  exit
+  no ip access-list extended DMZ-ATTR4
+  no ipv6 access-list DMZ-ATTR6
+  no logging buffered
+  interface Ethernet0/2.150
+   no ip access-group DMZ-ATTR4 in
+   no ipv6 traffic-filter DMZ-ATTR6 in
+  interface Ethernet0/2.250
+   no ip access-group DMZ-ATTR4 in
+   no ipv6 traffic-filter DMZ-ATTR6 in
+
+  write memory -> [OK]
+
+==============================================================================
+[t425_dmztest_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий FW ZBF и DMZ · замер · ping 10.1.150.140
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-15 19:36:03 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 10.1.150.140
+84 bytes from 10.1.150.140 icmp_seq=1 ttl=63 time=0.603 ms
+84 bytes from 10.1.150.140 icmp_seq=2 ttl=63 time=0.607 ms
+84 bytes from 10.1.150.140 icmp_seq=3 ttl=63 time=0.674 ms
+84 bytes from 10.1.150.140 icmp_seq=4 ttl=63 time=0.663 ms
+84 bytes from 10.1.150.140 icmp_seq=5 ttl=63 time=0.524 ms
+
+==============================================================================
+[t425_dmztest_PC-HQ2_raw.log]
+узел PC-HQ2 · сценарий FW ZBF и DMZ · замер · ip 10.1.150.140 255.255.255.128 10.1.150.129; show ip; ping 10.1.10.11  +1
+исходный заголовок снимка: узел PC-HQ2 | VPCS | хост-время 2026-12-15 19:35:37 MSK
+------------------------------------------------------------------------------
+PC-HQ2> ip 10.1.150.140 255.255.255.128 10.1.150.129
+Checking for duplicate address...
+PC-HQ2> show ip
+NAME        : VPCS[1]
+IP/MASK     : 10.1.150.140/25
+GATEWAY     : 10.1.150.129
+DNS         : 10.255.255.1  
+DHCP SERVER : 10.1.20.3
+DHCP LEASE  : 47999, 86400/43200/75600
+DOMAIN NAME : meridian.local
+MAC         : 00:50:79:66:68:0e
+LPORT       : 20000
+RHOST:PORT  : 127.0.0.1:30000
+MTU         : 1500
+### узел PC-HQ2 | VPCS | хост-время 2026-12-15 19:35:44 MSK
+PC-HQ2> ping 10.1.10.11
+10.1.10.11 icmp_seq=1 timeout
+10.1.10.11 icmp_seq=2 timeout
+10.1.10.11 icmp_seq=3 timeout
+10.1.10.11 icmp_seq=4 timeout
+### узел PC-HQ2 | VPCS | хост-время 2026-12-15 19:35:54 MSK
+PC-HQ2> ping 10.1.150.10
+84 bytes from 10.1.150.10 icmp_seq=1 ttl=255 time=0.496 ms
+84 bytes from 10.1.150.10 icmp_seq=2 ttl=255 time=0.644 ms
+84 bytes from 10.1.150.10 icmp_seq=3 ttl=255 time=0.660 ms
+84 bytes from 10.1.150.10 icmp_seq=4 ttl=255 time=0.497 ms
+84 bytes from 10.1.150.10 icmp_seq=5 ttl=255 time=0.697 ms
+
+==============================================================================
+[t564_zbf_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий FW ZBF и DMZ · замер · show policy-map type inspect zone-pair | include Zone-pair|class|dropped|inspected
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 22:00:49 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show policy-map type inspect zone-pair | include Zone-pair|class|dropped|inspected
+  Zone-pair: IN-OUT 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: OUT-IN 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: IN-DMV 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: DMV-IN 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: DMV-OUT 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: OUT-DMV 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+### узел EDGE-HQ2 | хост-время 2026-12-15 22:01:05 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show policy-map type inspect zone-pair | include Zone-pair|class|dropped|inspected
+  Zone-pair: IN-OUT 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: OUT-IN 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: IN-DMV 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: DMV-IN 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: DMV-OUT 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+  Zone-pair: OUT-DMV 
+        received 0 packets out-of-order; dropped 0
+    Class-map: class-default (match-any)  
+
+==============================================================================
+[t564_zbf_PC-S1_raw.log]
+узел PC-S1 · сценарий FW ZBF и DMZ · замер · ping 198.51.100.145 -c 6 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 22:00:50 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.145 -c 6 -w 1000
+198.51.100.145 icmp_seq=1 timeout
+198.51.100.145 icmp_seq=2 timeout
+198.51.100.145 icmp_seq=3 timeout
+198.51.100.145 icmp_seq=4 timeout
+198.51.100.145 icmp_seq=5 timeout
+198.51.100.145 icmp_seq=6 timeout
+
+==============================================================================
+[t565_zbf_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий FW ZBF и DMZ · замер · show policy-map type inspect zone-pair in-out
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 22:01:08 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show policy-map type inspect zone-pair in-out
+policy exists on zp IN-OUT
+  Zone-pair: IN-OUT 
+
+  Service-policy inspect : PM-INSPECT2
+
+    Class-map: OWN-DEST (match-any)  
+      Match: access-group name TRANSIT-OWN
+        0 packets, 0 bytes
+        30 second rate 0 bps
+      Pass
+        0 packets, 0 bytes
+
+    Class-map: IN-ANY4 (match-any)  
+      Match: access-group name ZBF-ANY4
+        244 packets, 15664 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        icmp packets: [266:709]
+
+        Session creations since subsystem startup or last reset 34
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [3:2:0]
+        Last session created 00:06:34
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 4
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        516 packets, 19816 bytes
+### узел EDGE-HQ2 | хост-время 2026-12-15 22:01:24 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show policy-map type inspect zone-pair in-out
+policy exists on zp IN-OUT
+  Zone-pair: IN-OUT 
+
+  Service-policy inspect : PM-INSPECT2
+
+    Class-map: OWN-DEST (match-any)  
+      Match: access-group name TRANSIT-OWN
+        0 packets, 0 bytes
+        30 second rate 0 bps
+      Pass
+        0 packets, 0 bytes
+
+    Class-map: IN-ANY4 (match-any)  
+      Match: access-group name ZBF-ANY4
+        250 packets, 16048 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        icmp packets: [266:709]
+
+        Session creations since subsystem startup or last reset 34
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [3:2:0]
+        Last session created 00:06:49
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 4
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        516 packets, 19816 bytes
+
+==============================================================================
+[t565_zbf_PC-S1_raw.log]
+узел PC-S1 · сценарий FW ZBF и DMZ · замер · ping 198.51.100.145 -c 6 -w 1000
+исходный заголовок снимка: узел PC-S1 | VPCS | хост-время 2026-12-15 22:01:09 MSK
+------------------------------------------------------------------------------
+PC-S1> ping 198.51.100.145 -c 6 -w 1000
+198.51.100.145 icmp_seq=1 timeout
+198.51.100.145 icmp_seq=2 timeout
+198.51.100.145 icmp_seq=3 timeout
+198.51.100.145 icmp_seq=4 timeout
+198.51.100.145 icmp_seq=5 timeout
+198.51.100.145 icmp_seq=6 timeout
+
+==============================================================================
+[t632_dmzproof_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий FW ZBF и DMZ · замер · show ip bgp summary | include Neighbor|10.255.255; show policy-map type inspect zone-pair
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-16 08:59:04 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show clock
+05:59:06.328 UTC Wed Dec 16 2026
+CORE-HQ1# show ip bgp summary | include Neighbor|10.255.255
+BGP router identifier 10.255.255.3, local AS number 65000
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000   11609   11581     1254    0    0 09:52:47       14
+10.255.255.2    4        65000      85      78     1254    0    0 00:03:43       14
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        56 packets, 2669 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+        icmp packets: [0:10]
+
+        Session creations since subsystem startup or last reset 45
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 13:23:00
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        152 packets, 5456 bytes
+### узел CORE-HQ1 | хост-время 2026-12-16 08:59:29 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show clock
+05:59:31.622 UTC Wed Dec 16 2026
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        56 packets, 2669 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+        icmp packets: [0:10]
+
+        Session creations since subsystem startup or last reset 45
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 13:23:25
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        157 packets, 5776 bytes
+### узел CORE-HQ1 | хост-время 2026-12-16 08:59:54 MSK | prompt=CORE-HQ1#
+CORE-HQ1# show clock
+05:59:56.533 UTC Wed Dec 16 2026
+CORE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp CORE-IN-DMZ
+  Zone-pair: CORE-IN-DMZ 
+
+  Service-policy inspect : PM-IN-DMZ
+
+    Class-map: DMZ-ANY (match-any)  
+      Match: access-group name DMZ-ANY4
+        57 packets, 2733 bytes
+        30 second rate 0 bps
+      Match: access-group name DMZ-ANY6
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [0:37]
+        udp packets: [0:46]
+        icmp packets: [0:20]
+
+        Session creations since subsystem startup or last reset 46
+        Current session counts (estab/half-open/terminating) [1:0:0]
+        Maxever session counts (estab/half-open/terminating) [1:10:0]
+        Last session created 00:00:11
+        Last statistic reset never
+        Last session creation rate 1
+        Maxever session creation rate 14
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp CORE-DMZ-IN
+  Zone-pair: CORE-DMZ-IN 
+
+  Service-policy inspect : PM-DMZ-IN
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Drop
+        157 packets, 5776 bytes
+
+==============================================================================
+[t632_dmzproof_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий FW ZBF и DMZ · замер · show ip bgp summary | include Neighbor|10.255.255; show policy-map type inspect zone-pair
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-16 08:59:04 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show clock
+05:59:06.868 UTC Wed Dec 16 2026
+EDGE-HQ1# show ip bgp summary | include Neighbor|10.255.255
+BGP router identifier 10.255.255.1, local AS number 65000
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.2    4        65000      87      84      818    0    0 00:03:48        7
+10.255.255.3    4        65000   11581   11609      818    0    0 09:52:47        0
+10.255.255.4    4        65000   11581   11606      818    0    0 09:52:39        0
+EDGE-HQ1# show policy-map type inspect zone-pair
+policy exists on zp IN-OUT
+  Zone-pair: IN-OUT 
+
+  Service-policy inspect : PM-INSPECT2
+
+    Class-map: OWN-DEST (match-any)  
+      Match: access-group name TRANSIT-OWN
+        80 packets, 5120 bytes
+        30 second rate 0 bps
+      Pass
+        80 packets, 5120 bytes
+
+    Class-map: IN-ANY4 (match-any)  
+      Match: access-group name ZBF-ANY4
+        648 packets, 44600 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        udp packets: [52:447]
+        icmp packets: [209:1288]
+
+        Session creations since subsystem startup or last reset 214
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [6:11:0]
+        Last session created 00:03:05
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 21
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        233 packets, 9326 bytes
+
+policy exists on zp OUT-IN
+  Zone-pair: OUT-IN 
+
+  Service-policy inspect : PM-OUTIN2
+
+    Class-map: PUB-SRV (match-any)  
+      Match: access-group name PUB-SRV-IN
+        282 packets, 18416 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        tcp packets: [1:35]
+        icmp packets: [90:3933]
+
+        Session creations since subsystem startup or last reset 282
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [8:3:0]
+        Last session created 00:02:53
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 18
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: OWN-SITES (match-any)  
+      Match: access-group name OUTIN-OWN
+        413 packets, 26180 bytes
+        30 second rate 0 bps
+      Pass
+        413 packets, 26180 bytes
+
+    Class-map: ANY-TO-INSIDE4 (match-any)  
+      Match: access-group name INSIDE-DST
+        160 packets, 5432 bytes
+        30 second rate 0 bps
+      Drop
+        160 packets, 5432 bytes
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        36 packets, 2736 bytes
+
+policy exists on zp IN-DMV
+  Zone-pair: IN-DMV 
+
+  Service-policy inspect : PM-INSPECT2
+
+    Class-map: OWN-DEST (match-any)  
+      Match: access-group name TRANSIT-OWN
+        43466 packets, 2441036 bytes
+        30 second rate 0 bps
+      Pass
+        43466 packets, 2441036 bytes
+
+    Class-map: IN-ANY4 (match-any)  
+      Match: access-group name ZBF-ANY4
+        20 packets, 1280 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Session creations since subsystem startup or last reset 0
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [0:0:0]
+        Last session created never
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 0
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp DMV-IN
+  Zone-pair: DMV-IN 
+
+  Service-policy inspect : PM-INSPECT2
+
+    Class-map: OWN-DEST (match-any)  
+      Match: access-group name TRANSIT-OWN
+        22489 packets, 1263194 bytes
+        30 second rate 0 bps
+      Pass
+        22489 packets, 1263194 bytes
+
+    Class-map: IN-ANY4 (match-any)  
+      Match: access-group name ZBF-ANY4
+        0 packets, 0 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Session creations since subsystem startup or last reset 0
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [0:0:0]
+        Last session created never
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 0
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp DMV-OUT
+  Zone-pair: DMV-OUT 
+
+  Service-policy inspect : PM-INSPECT
+
+    Class-map: IN-ANY4 (match-any)  
+      Match: access-group name ZBF-ANY4
+        16 packets, 1024 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        icmp packets: [80:0]
+
+        Session creations since subsystem startup or last reset 16
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [0:1:0]
+        Last session created 1d07h
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 1
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+policy exists on zp OUT-DMV
+  Zone-pair: OUT-DMV 
+
+  Service-policy inspect : PM-INSPECT
+
+    Class-map: IN-ANY4 (match-any)  
+      Match: access-group name ZBF-ANY4
+        16 packets, 1024 bytes
+        30 second rate 0 bps
+
+   Inspect
+        Packet inspection statistics [process switch:fast switch]
+        icmp packets: [0:528]
+
+        Session creations since subsystem startup or last reset 16
+        Current session counts (estab/half-open/terminating) [0:0:0]
+        Maxever session counts (estab/half-open/terminating) [2:3:0]
+        Last session created 09:54:17
+        Last statistic reset never
+        Last session creation rate 0
+        Maxever session creation rate 6
+        Last half-open session total 0
+        TCP reassembly statistics
+        received 0 packets out-of-order; dropped 0
+        peak memory usage 0 KB; current usage: 0 KB
+        peak queue length 0
+
+
+    Class-map: class-default (match-any)  
+      Match: any 
+      Pass
+        0 packets, 0 bytes
+
+==============================================================================
+[t632_dmzproof_PC-HQ1_raw.log]
+узел PC-HQ1 · сценарий FW ZBF и DMZ · замер · ping 10.1.150.140 -c 5 -w 1000
+исходный заголовок снимка: узел PC-HQ1 | VPCS | хост-время 2026-12-16 08:59:42 MSK
+------------------------------------------------------------------------------
+PC-HQ1> ping 10.1.150.140 -c 5 -w 1000
+84 bytes from 10.1.150.140 icmp_seq=1 ttl=63 time=0.597 ms
+84 bytes from 10.1.150.140 icmp_seq=2 ttl=63 time=1.029 ms
+84 bytes from 10.1.150.140 icmp_seq=3 ttl=63 time=0.742 ms
+84 bytes from 10.1.150.140 icmp_seq=4 ttl=63 time=0.810 ms
+84 bytes from 10.1.150.140 icmp_seq=5 ttl=63 time=0.948 ms
+
+==============================================================================
+[t632_dmzproof_SW-HQ2_raw.log]
+узел SW-HQ2 · сценарий FW ZBF и DMZ · замер · снимок без эха команд
+исходный заголовок снимка: SW-HQ2 | конфиг | 2026-12-16 08:59:05 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/3
+   switchport access vlan 150
+
+### SW-HQ2 | конфиг | 2026-12-16 08:59:54 MSK
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Ethernet0/3
+   switchport access vlan 20

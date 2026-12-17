@@ -1,0 +1,169 @@
+# S13_north-nightly-pbr.log
+
+S13 и S13e: ночной бекап «Севера» идёт по неактивному каналу (PBR по списку BACKUP-NIGHT).
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t279_s13_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S13 · замер · show ip policy; show route-map PBR-BACKUP; show access-lists BACKUP-NIGHT  +2
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-14 23:10:55 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+20:10:55.380 UTC Mon Dec 14 2026
+EDGE-N1# show ip policy
+Interface      Route map
+Ethernet0/1.20 PBR-BACKUP
+EDGE-N1# show route-map PBR-BACKUP
+route-map PBR-BACKUP, permit, sequence 10
+  Match clauses:
+    ip address (access-lists): BACKUP-NIGHT 
+  Set clauses:
+    ip next-hop 198.51.100.30
+  Policy routing matches: 0 packets, 0 bytes
+route-map PBR-BACKUP, permit, sequence 20
+  Match clauses:
+  Set clauses:
+  Policy routing matches: 3506 packets, 1661193 bytes
+EDGE-N1# show access-lists BACKUP-NIGHT
+Extended IP access list BACKUP-NIGHT
+    10 permit ip 10.2.20.0 0.0.0.255 10.5.240.0 0.0.0.127
+    20 permit ip 10.2.20.0 0.0.0.255 10.1.130.0 0.0.0.127
+EDGE-N1# show run | section interface Ethernet0/1.20
+interface Ethernet0/1.20
+ encapsulation dot1Q 20
+ ip address 10.2.20.129 255.255.255.128
+ ip nat inside
+ ip virtual-reassembly in
+ ip policy route-map PBR-BACKUP
+ ipv6 address FD00:2:20::1/64
+EDGE-N1# show ip route 198.51.100.28
+Routing entry for 198.51.100.28/30
+  Known via "connected", distance 0, metric 0 (connected, via interface)
+  Routing Descriptor Blocks:
+  * directly connected, via Ethernet0/2
+      Route metric is 0, traffic share count is 1
+
+==============================================================================
+[t333_s13e_mid_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S13e · в момент отказа · show ip route 198.51.100.28; show access-lists MCET00; show access-lists MCET02  +2
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-14 23:26:46 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+20:26:46.595 UTC Mon Dec 14 2026
+EDGE-N1# show ip route 198.51.100.28
+Routing entry for 198.51.100.28/30
+  Known via "connected", distance 0, metric 0 (connected, via interface)
+  Routing Descriptor Blocks:
+  * directly connected, via Ethernet0/2
+      Route metric is 0, traffic share count is 1
+EDGE-N1# show access-lists MCET00
+Extended IP access list MCET00
+    10 permit ip 10.2.20.0 0.0.0.127 10.5.240.0 0.0.0.127
+    20 permit ip 10.2.20.0 0.0.0.127 10.5.230.0 0.0.0.127
+    30 permit ip any any
+EDGE-N1# show access-lists MCET02
+Extended IP access list MCET02
+    10 permit ip 10.2.20.0 0.0.0.127 10.5.240.0 0.0.0.127
+    20 permit ip 10.2.20.0 0.0.0.127 10.5.230.0 0.0.0.127
+    30 permit ip any any (12 matches)
+EDGE-N1# show access-lists BACKUP-NIGHT
+Extended IP access list BACKUP-NIGHT
+    10 permit ip 10.2.20.0 0.0.0.255 10.5.240.0 0.0.0.127 (90 matches)
+    20 permit ip 10.2.20.0 0.0.0.255 10.1.130.0 0.0.0.127 (5 matches)
+EDGE-N1# show route-map PBR-BACKUP
+route-map PBR-BACKUP, permit, sequence 10
+  Match clauses:
+    ip address (access-lists): BACKUP-NIGHT 
+  Set clauses:
+    ip next-hop 198.51.100.30
+  Policy routing matches: 95 packets, 9606 bytes
+route-map PBR-BACKUP, permit, sequence 20
+  Match clauses:
+  Set clauses:
+  Policy routing matches: 3541 packets, 1664763 bytes
+
+==============================================================================
+[t333_s13e_post_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий S13e · после возврата · show ip route 198.51.100.28; show access-lists MCET00; show access-lists MCET02  +2
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-14 23:27:08 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show clock
+20:27:08.427 UTC Mon Dec 14 2026
+EDGE-N1# show ip route 198.51.100.28
+Routing entry for 198.51.100.28/30
+  Known via "connected", distance 0, metric 0 (connected, via interface)
+  Routing Descriptor Blocks:
+  * directly connected, via Ethernet0/2
+      Route metric is 0, traffic share count is 1
+EDGE-N1# show access-lists MCET00
+Extended IP access list MCET00
+    10 permit ip 10.2.20.0 0.0.0.127 10.5.240.0 0.0.0.127
+    20 permit ip 10.2.20.0 0.0.0.127 10.5.230.0 0.0.0.127
+    30 permit ip any any (12 matches)
+EDGE-N1# show access-lists MCET02
+Extended IP access list MCET02
+    10 permit ip 10.2.20.0 0.0.0.127 10.5.240.0 0.0.0.127
+    20 permit ip 10.2.20.0 0.0.0.127 10.5.230.0 0.0.0.127
+    30 permit ip any any (12 matches)
+EDGE-N1# show access-lists BACKUP-NIGHT
+Extended IP access list BACKUP-NIGHT
+    10 permit ip 10.2.20.0 0.0.0.255 10.5.240.0 0.0.0.127 (90 matches)
+    20 permit ip 10.2.20.0 0.0.0.255 10.1.130.0 0.0.0.127 (5 matches)
+EDGE-N1# show route-map PBR-BACKUP
+route-map PBR-BACKUP, permit, sequence 10
+  Match clauses:
+    ip address (access-lists): BACKUP-NIGHT 
+  Set clauses:
+    ip next-hop 198.51.100.30
+  Policy routing matches: 95 packets, 9606 bytes
+route-map PBR-BACKUP, permit, sequence 20
+  Match clauses:
+  Set clauses:
+  Policy routing matches: 3553 packets, 1665987 bytes
+
+==============================================================================
+[t333_s13e_rev_PC-N1_raw.log]
+узел PC-N1 · сценарий S13e · проверка возврата · unassign; ip 10.2.10.11/24 10.2.10.1; ping 10.1.140.10
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-14 23:27:10 MSK
+------------------------------------------------------------------------------
+PC-N1> unassign
+
+PC-N1> ip 10.2.10.11/24 10.2.10.1
+Checking for duplicate address...
+PC-N1> ping 10.1.140.10
+84 bytes from 10.1.140.10 icmp_seq=1 ttl=252 time=1.159 ms
+84 bytes from 10.1.140.10 icmp_seq=2 ttl=252 time=1.437 ms
+84 bytes from 10.1.140.10 icmp_seq=3 ttl=252 time=1.321 ms
+84 bytes from 10.1.140.10 icmp_seq=4 ttl=252 time=1.241 ms
+84 bytes from 10.1.140.10 icmp_seq=5 ttl=252 time=7.103 ms
+
+==============================================================================
+[t333_s13e_acl_PC-N1_raw.log]
+узел PC-N1 · сценарий S13e · замер · unassign; ip 10.2.20.141/25 10.2.20.129; ping 10.5.240.10 -c 12
+исходный заголовок снимка: узел PC-N1 | VPCS | хост-время 2026-12-14 23:26:18 MSK
+------------------------------------------------------------------------------
+PC-N1> unassign
+
+PC-N1> ip 10.2.20.141/25 10.2.20.129
+Checking for duplicate address...
+PC-N1> ping 10.5.240.10 -c 12
+84 bytes from 10.5.240.10 icmp_seq=1 ttl=253 time=1.511 ms
+84 bytes from 10.5.240.10 icmp_seq=2 ttl=253 time=1.438 ms
+84 bytes from 10.5.240.10 icmp_seq=3 ttl=253 time=1.637 ms
+84 bytes from 10.5.240.10 icmp_seq=4 ttl=253 time=1.700 ms
+84 bytes from 10.5.240.10 icmp_seq=5 ttl=253 time=1.493 ms
+84 bytes from 10.5.240.10 icmp_seq=6 ttl=253 time=1.700 ms
+84 bytes from 10.5.240.10 icmp_seq=7 ttl=253 time=1.613 ms
+84 bytes from 10.5.240.10 icmp_seq=8 ttl=253 time=1.597 ms
+84 bytes from 10.5.240.10 icmp_seq=9 ttl=253 time=1.679 ms
+84 bytes from 10.5.240.10 icmp_seq=10 ttl=253 time=1.638 ms
+84 bytes from 10.5.240.10 icmp_seq=11 ttl=253 time=1.641 ms
+84 bytes from 10.5.240.10 icmp_seq=12 ttl=253 time=1.576 ms

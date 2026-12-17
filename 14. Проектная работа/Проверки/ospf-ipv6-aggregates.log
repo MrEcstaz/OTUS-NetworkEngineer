@@ -1,0 +1,352 @@
+# ospf-ipv6-aggregates.log
+
+OSPF: два процесса, агрегаты с метриками, таймеры и BFD-тест на туннеле, проверка IPv6/ULA.
+
+Ниже - снимки терминала. Раздел открывает имя снимка, следом строка с узлом,
+сценарием, фазой и набранными командами - по ней и искать нужное; дальше идёт сам
+вывод. Имя снимка дано при снятии: `t<номер замера>_<сценарий>_<узел>_<фаза>`, в
+указателе `00-ukazatel.md` оно же. Из вывода убраны только управляющие
+последовательности терминала (заголовок окна); команды и ответы на них не изменены.
+Внутри сценария разделы идут по времени: до отказа -> моделирование отказа ->
+окно отказа -> возврат -> контрольный замер.
+
+
+==============================================================================
+[t435_ospf_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий OSPF · замер · show ip route 10.1.140.10; show ip ospf 2 neighbor
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 20:36:45 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show ip route 10.1.140.10
+Routing entry for 10.1.0.0/16
+  Known via "ospf 2", distance 110, metric 20, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:23:29 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.1, from 198.51.100.9, 00:23:29 ago, via Tunnel0
+      Route metric is 20, traffic share count is 1
+EDGE-N1# show ip ospf 2 neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+198.51.100.9      0   FULL/  -        00:00:34    10.255.254.1    Tunnel0
+198.51.100.13     0   FULL/  -        00:00:33    10.255.254.2    Tunnel0
+
+==============================================================================
+[t436_ospf_CORE-HQ1_raw.log]
+узел CORE-HQ1 · сценарий OSPF · замер · show ip route 10.3.0.0; show ip bgp summary | begin Neighbor
+исходный заголовок снимка: узел CORE-HQ1 | хост-время 2026-12-15 20:36:45 MSK | prompt=CORE-HQ1#
+------------------------------------------------------------------------------
+CORE-HQ1# show ip route 10.3.0.0
+Routing entry for 10.3.0.0/16
+  Known via "ospf 1", distance 110, metric 20, type extern 2, forward metric 20
+  Last update from 10.1.130.131 on Ethernet0/2.130, 00:19:36 ago
+  Routing Descriptor Blocks:
+  * 10.5.240.130, from 10.255.255.2, 00:19:36 ago, via Ethernet0/2.240
+      Route metric is 20, traffic share count is 1
+    10.5.230.130, from 10.255.255.2, 00:19:36 ago, via Ethernet0/2.230
+      Route metric is 20, traffic share count is 1
+    10.1.140.131, from 10.255.255.2, 00:19:36 ago, via Ethernet0/2.140
+      Route metric is 20, traffic share count is 1
+    10.1.130.131, from 10.255.255.2, 00:19:36 ago, via Ethernet0/2.130
+      Route metric is 20, traffic share count is 1
+CORE-HQ1# show ip bgp summary | begin Neighbor
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.255.255.1    4        65000     420     387      662    0    0 00:19:35       13
+10.255.255.2    4        65000     410     389      662    0    0 00:19:35       13
+
+==============================================================================
+[t513_aggrpl_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий OSPF · замер · show ip prefix-list AGG-OWN; show ip prefix-list AGG-OTHER; show ipv6 prefix-list AGG-OWN6  +2
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 20:52:19 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip prefix-list AGG-OWN seq 5 permit 10.1.0.0/16
+  ip prefix-list AGG-OTHER seq 5 permit 10.5.0.0/16
+  ipv6 prefix-list AGG-OWN6 seq 5 permit FD00:1::/32
+  ipv6 prefix-list AGG-OTHER6 seq 5 permit FD00:5::/32
+
+### узел EDGE-HQ1 | хост-время 2026-12-15 20:52:19 MSK | prompt=EDGE-HQ1#
+EDGE-HQ1# show ip prefix-list AGG-OWN
+ip prefix-list AGG-OWN: 1 entries
+   seq 5 permit 10.1.0.0/16
+EDGE-HQ1# show ip prefix-list AGG-OTHER
+ip prefix-list AGG-OTHER: 1 entries
+   seq 5 permit 10.5.0.0/16
+EDGE-HQ1# show ipv6 prefix-list AGG-OWN6
+ipv6 prefix-list AGG-OWN6: 1 entries
+   seq 5 permit FD00:1::/32
+EDGE-HQ1# show ip route 10.1.0.0
+Routing entry for 10.1.0.0/16
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by ospf 2 subnets route-map OS2-OUT
+                bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+EDGE-HQ1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by ospf 2 subnets route-map OS2-OUT
+                bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+
+==============================================================================
+[t513_aggrpl_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий OSPF · замер · show ip prefix-list AGG-OWN; show ip prefix-list AGG-OTHER; show ipv6 prefix-list AGG-OWN6  +2
+исходный заголовок снимка: EDGE-HQ2 | конфиг | 2026-12-15 20:52:20 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  ip prefix-list AGG-OWN seq 5 permit 10.5.0.0/16
+  ip prefix-list AGG-OTHER seq 5 permit 10.1.0.0/16
+  ipv6 prefix-list AGG-OWN6 seq 5 permit FD00:5::/32
+  ipv6 prefix-list AGG-OTHER6 seq 5 permit FD00:1::/32
+
+### узел EDGE-HQ2 | хост-время 2026-12-15 20:52:20 MSK | prompt=EDGE-HQ2#
+EDGE-HQ2# show ip prefix-list AGG-OWN
+ip prefix-list AGG-OWN: 1 entries
+   seq 5 permit 10.5.0.0/16
+EDGE-HQ2# show ip prefix-list AGG-OTHER
+ip prefix-list AGG-OTHER: 1 entries
+   seq 5 permit 10.1.0.0/16
+EDGE-HQ2# show ipv6 prefix-list AGG-OWN6
+ipv6 prefix-list AGG-OWN6: 1 entries
+   seq 5 permit FD00:5::/32
+EDGE-HQ2# show ip route 10.1.0.0
+Routing entry for 10.1.0.0/16
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by ospf 2 subnets route-map OS2-OUT
+                bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+EDGE-HQ2# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "static", distance 1, metric 0 (connected)
+  Redistributing via ospf 2
+  Advertised by ospf 2 subnets route-map OS2-OUT
+                bgp 65000
+  Routing Descriptor Blocks:
+  * directly connected, via Null0
+      Route metric is 0, traffic share count is 1
+
+==============================================================================
+[t514_aggrcheck_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий OSPF · замер · show ip route 10.1.0.0; show ip route 10.5.0.0
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 20:52:22 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show ip route 10.1.0.0
+Routing entry for 10.1.0.0/16
+  Known via "ospf 2", distance 110, metric 500, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:00:47 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.1, from 198.51.100.9, 00:01:17 ago, via Tunnel0
+      Route metric is 500, traffic share count is 1
+EDGE-E1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 500, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:00:42 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.2, from 198.51.100.13, 00:00:42 ago, via Tunnel0
+      Route metric is 500, traffic share count is 1
+
+==============================================================================
+[t514_aggrcheck_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий OSPF · замер · show ip prefix-list AGG-OWN; show ip prefix-list AGG-OTHER
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 20:52:20 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show ip prefix-list AGG-OWN
+ip prefix-list AGG-OWN: 1 entries
+   seq 5 permit 10.1.0.0/16
+EDGE-HQ1# show ip prefix-list AGG-OTHER
+ip prefix-list AGG-OTHER: 1 entries
+   seq 5 permit 10.5.0.0/16
+
+==============================================================================
+[t514_aggrcheck_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий OSPF · замер · show ip route 10.1.0.0; show ip route 10.5.0.0; show ip ospf 2 database external | include Link ID|Adv|Metric
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 20:52:21 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show ip route 10.1.0.0
+Routing entry for 10.1.0.0/16
+  Known via "ospf 2", distance 110, metric 500, type extern 2, forward metric 500
+  Last update from 10.255.254.1 on Tunnel0, 00:00:46 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.1, from 198.51.100.9, 00:01:16 ago, via Tunnel0
+      Route metric is 500, traffic share count is 1
+EDGE-N1# show ip route 10.5.0.0
+Routing entry for 10.5.0.0/16
+  Known via "ospf 2", distance 110, metric 500, type extern 2, forward metric 500
+  Last update from 10.255.254.2 on Tunnel0, 00:00:41 ago
+  Routing Descriptor Blocks:
+  * 10.255.254.2, from 198.51.100.13, 00:00:41 ago, via Tunnel0
+      Route metric is 500, traffic share count is 1
+EDGE-N1# show ip ospf 2 database external | include Link ID|Adv|Metric
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 500 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 600 
+  Advertising Router: 10.255.255.11
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 20 
+  Advertising Router: 10.255.255.12
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 20 
+  Advertising Router: 10.255.255.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 20 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 600 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 500 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 20 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 20 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.9
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+  Advertising Router: 198.51.100.13
+	Metric Type: 2 (Larger than any link state path)
+	Metric: 16777215 
+
+==============================================================================
+[t515_bfdtest_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий OSPF · замер · show ip ospf 2 interface Tunnel0 | include BFD|Timer
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 20:52:29 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Tunnel0
+   ip ospf bfd
+    ->                              ^
+% Invalid input detected at '^' marker.
+
+### узел EDGE-HQ1 | хост-время 2026-12-15 20:52:30 MSK | prompt=EDGE-HQ1#
+EDGE-HQ1# show ip ospf 2 interface Tunnel0 | include BFD|Timer
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+
+==============================================================================
+[t572_v6p2mp_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий OSPF · замер · снимок без эха команд
+исходный заголовок снимка: EDGE-HQ1 | конфиг | 2026-12-15 22:06:03 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Tunnel0
+   ipv6 ospf network point-to-multipoint
+
+==============================================================================
+[t572_v6p2mp_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий OSPF · замер · снимок без эха команд
+исходный заголовок снимка: EDGE-N1 | конфиг | 2026-12-15 22:06:03 MSK
+------------------------------------------------------------------------------
+Enter configuration commands, one per line.  End with CNTL/Z.
+  interface Tunnel0
+   ipv6 ospf network point-to-multipoint
+
+==============================================================================
+[t573_v6chk_EDGE-E1_raw.log]
+узел EDGE-E1 · сценарий OSPF · замер · show ipv6 ospf 2 neighbor; show ipv6 route | include FD00:1::|FD00:5::; ping FD00:1:130::1 repeat 3
+исходный заголовок снимка: узел EDGE-E1 | хост-время 2026-12-15 22:06:51 MSK | prompt=EDGE-E1#
+------------------------------------------------------------------------------
+EDGE-E1# show ipv6 ospf 2 neighbor
+
+### узел EDGE-E1 | хост-время 2026-12-15 22:06:58 MSK | prompt=EDGE-E1#
+EDGE-E1# show ipv6 route | include FD00:1::|FD00:5::
+
+EDGE-E1# ping FD00:1:130::1 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to FD00:1:130::1, timeout is 2 seconds:
+!!!
+Success rate is 100 percent (3/3), round-trip min/avg/max = 1/1/1 ms
+
+==============================================================================
+[t573_v6chk_EDGE-HQ1_raw.log]
+узел EDGE-HQ1 · сценарий OSPF · замер · show ipv6 ospf 2 neighbor
+исходный заголовок снимка: узел EDGE-HQ1 | хост-время 2026-12-15 22:06:50 MSK | prompt=EDGE-HQ1#
+------------------------------------------------------------------------------
+EDGE-HQ1# show ipv6 ospf 2 neighbor
+
+==============================================================================
+[t573_v6chk_EDGE-HQ2_raw.log]
+узел EDGE-HQ2 · сценарий OSPF · замер · show ipv6 ospf 2 neighbor
+исходный заголовок снимка: узел EDGE-HQ2 | хост-время 2026-12-15 22:06:50 MSK | prompt=EDGE-HQ2#
+------------------------------------------------------------------------------
+EDGE-HQ2# show ipv6 ospf 2 neighbor
+
+==============================================================================
+[t573_v6chk_EDGE-N1_raw.log]
+узел EDGE-N1 · сценарий OSPF · замер · show ipv6 ospf 2 neighbor; show ipv6 route | include FD00:1::|FD00:5::; ping FD00:1:130::1 repeat 3
+исходный заголовок снимка: узел EDGE-N1 | хост-время 2026-12-15 22:06:51 MSK | prompt=EDGE-N1#
+------------------------------------------------------------------------------
+EDGE-N1# show ipv6 ospf 2 neighbor
+
+### узел EDGE-N1 | хост-время 2026-12-15 22:06:51 MSK | prompt=EDGE-N1#
+EDGE-N1# show ipv6 route | include FD00:1::|FD00:5::
+
+EDGE-N1# ping FD00:1:130::1 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to FD00:1:130::1, timeout is 2 seconds:
+!!!
+Success rate is 100 percent (3/3), round-trip min/avg/max = 1/1/1 ms
+
+==============================================================================
+[t573_v6chk_EDGE-S1_raw.log]
+узел EDGE-S1 · сценарий OSPF · замер · show ipv6 ospf 2 neighbor; show ipv6 route | include FD00:1::|FD00:5::; ping FD00:1:130::1 repeat 3
+исходный заголовок снимка: узел EDGE-S1 | хост-время 2026-12-15 22:06:51 MSK | prompt=EDGE-S1#
+------------------------------------------------------------------------------
+EDGE-S1# show ipv6 ospf 2 neighbor
+
+### узел EDGE-S1 | хост-время 2026-12-15 22:06:51 MSK | prompt=EDGE-S1#
+EDGE-S1# show ipv6 route | include FD00:1::|FD00:5::
+
+EDGE-S1# ping FD00:1:130::1 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to FD00:1:130::1, timeout is 2 seconds:
+...
+Success rate is 0 percent (0/3)
